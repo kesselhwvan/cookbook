@@ -2,7 +2,7 @@
 id: recipe-0001
 title: tzatziki
 category: dip
-chapter: dips
+chapter: dip
 cuisine: greek
 created: 2026-12-16
 modified: 2026-12-16
