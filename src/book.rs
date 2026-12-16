@@ -13,11 +13,11 @@ const ORDER: &[&str] = &[
     "breakfast",
     "lunch",
     "dinner",
+    "desserts",
     "salads",
     "soups",
-    "desserts",
-    "baking",
     "drinks",
+    "baking",
     "sauces-dressings-dips",
 ];
 const LAST: &str = "basics";
