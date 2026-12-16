@@ -24,6 +24,8 @@ use std::rc::Rc;
 const PAGE_WIDTH: f64 = 210.0;
 const PAGE_HEIGHT: f64 = 297.0;
 const MARGIN: f64 = 20.0;
+/// Top and bottom margin of pages with a running header.
+const HEADER_MARGIN: f64 = 14.0;
 /// Share of the page width covered by the bar on chapter opening pages.
 const BAR_SHARE: f64 = 0.15;
 const GREY: style::Color = style::Color::Rgb(110, 110, 110);
@@ -210,7 +212,7 @@ impl genpdf::PageDecorator for Chrome {
             }
             PageKind::Recipe(i) => {
                 let (number, title, _) = &self.chapters[i];
-                area.add_margins(genpdf::Margins::trbl(14, MARGIN, 14, MARGIN));
+                area.add_margins(genpdf::Margins::trbl(HEADER_MARGIN, MARGIN, HEADER_MARGIN, MARGIN));
                 let small = base.with_font_size(9).with_color(GREY);
                 let line = small.line_height(&ctx.font_cache);
 
@@ -225,12 +227,17 @@ impl genpdf::PageDecorator for Chrome {
                 let right_w = f64::from(small.str_width(&ctx.font_cache, title));
                 state.links.push(Link {
                     page,
-                    rect: (MARGIN - 1.0, 13.0, MARGIN + left_w + 1.0, 15.0 + h),
+                    rect: (MARGIN - 1.0, HEADER_MARGIN - 1.0, MARGIN + left_w + 1.0, HEADER_MARGIN + 1.0 + h),
                     target: Target::Contents,
                 });
                 state.links.push(Link {
                     page,
-                    rect: (PAGE_WIDTH - MARGIN - right_w - 1.0, 13.0, PAGE_WIDTH - MARGIN + 1.0, 15.0 + h),
+                    rect: (
+                        PAGE_WIDTH - MARGIN - right_w - 1.0,
+                        HEADER_MARGIN - 1.0,
+                        PAGE_WIDTH - MARGIN + 1.0,
+                        HEADER_MARGIN + 1.0 + h,
+                    ),
                     target: Target::ChapterContents(i),
                 });
                 let rule_y = line + Mm::from(1.5);
@@ -249,15 +256,15 @@ impl genpdf::PageDecorator for Chrome {
                 let height = area.size().height - top - line - Mm::from(4.0);
                 area.add_offset(Position { x: Mm::from(0.0), y: top });
                 area.set_height(height);
-                state.bottom = PAGE_HEIGHT - 14.0 - f64::from(line + Mm::from(4.0));
+                state.bottom = PAGE_HEIGHT - HEADER_MARGIN - f64::from(line + Mm::from(4.0));
             }
         }
         Ok(area)
     }
 }
 
-/// Builds the document. `pages` holds the printed page number of each
-/// chapter, known only after the first pass.
+/// Builds the document. `pages` holds the printed page numbers of chapters
+/// and recipes, known only after the first pass.
 fn document(b: &Book, pages: &Pages) -> Result<(genpdf::Document, Shared)> {
     let state = Rc::new(RefCell::new(State {
         kind: PageKind::Front,
@@ -430,13 +437,17 @@ impl ContentsLine {
             area.print_str(fonts, Position::new(0, 0), grey, &self.label)?;
             grey.str_width(fonts, &self.label) + Mm::from(2.5)
         };
-        area.print_str(fonts, Position::new(title_x, Mm::from(0.0)), text, &self.title)?;
         let page_x = width - text.str_width(fonts, &self.page);
         area.print_str(fonts, Position::new(page_x, Mm::from(0.0)), text, &self.page)?;
 
-        // Dots on a fixed grid from the right edge, so they line up.
+        // Shorten a title that would run into the page number.
         let step = Mm::from(f64::from(self.font_size) * 0.18);
-        let start = title_x + text.str_width(fonts, &self.title) + step;
+        let room = width - title_x - text.str_width(fonts, "000") - step * 2.0;
+        let title = fit(fonts, text, &self.title, room);
+        area.print_str(fonts, Position::new(title_x, Mm::from(0.0)), text, &title)?;
+
+        // Dots on a fixed grid from the right edge, so they line up.
+        let start = title_x + text.str_width(fonts, &title) + step;
         // Stop short of the widest page number expected (three digits).
         let mut dot = width - text.str_width(fonts, "000") - step;
         while dot > start {
@@ -452,6 +463,18 @@ impl ContentsLine {
         state.links.push(Link { page, rect, target: self.link.1 });
         Ok(())
     }
+}
+
+/// `s`, or as much of it as fits in `room` followed by an ellipsis.
+fn fit(fonts: &fonts::FontCache, style: style::Style, s: &str, room: Mm) -> String {
+    if style.str_width(fonts, s) <= room {
+        return s.to_string();
+    }
+    let mut cut = s.to_string();
+    while !cut.is_empty() && style.str_width(fonts, &format!("{cut}…")) > room {
+        cut.pop();
+    }
+    format!("{}…", cut.trim_end())
 }
 
 impl Element for ContentsLine {

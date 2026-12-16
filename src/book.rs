@@ -11,8 +11,7 @@ pub const AUTHOR: &str = "Hugo van Kessel";
 /// follow in alphabetical order.
 const FIRST: &[&str] = &["breakfast", "lunch", "dinner"];
 
-/// Light colours for the chapter bars and the front page, in the order
-/// they appear as stripes on the front page.
+/// Light colours for the chapter bars.
 pub const PALETTE: &[(u8, u8, u8)] = &[
     (250, 226, 150), // yellow
     (246, 200, 152), // orange

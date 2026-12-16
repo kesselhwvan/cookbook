@@ -116,20 +116,31 @@ pub fn load_dir(dir: &Path) -> Result<Vec<Recipe>> {
         let recipe = load_file(&path).with_context(|| format!("in {}", path.display()))?;
         // The front matter decides the chapter; a different folder is only a warning.
         let folder = path.parent().filter(|p| *p != dir).and_then(|p| p.file_name());
-        if let Some(folder) = folder {
-            if folder.to_string_lossy() != recipe.chapter {
-                eprintln!(
-                    "warning: {} has chapter '{}' but is in folder '{}'",
-                    path.display(),
-                    recipe.chapter,
-                    folder.to_string_lossy()
-                );
-            }
+        if let Some(folder) = folder
+            && folder.to_string_lossy() != recipe.chapter
+        {
+            eprintln!(
+                "warning: {} has chapter '{}' but is in folder '{}'",
+                path.display(),
+                recipe.chapter,
+                folder.to_string_lossy()
+            );
         }
-        recipes.push(recipe);
+        recipes.push((path, recipe));
     }
-    recipes.sort_by(|a, b| a.id.cmp(&b.id));
-    Ok(recipes)
+    // Sort by id; files with the same id keep their path order.
+    recipes.sort_by(|a, b| a.1.id.cmp(&b.1.id));
+    for pair in recipes.windows(2) {
+        if pair[0].1.id == pair[1].1.id {
+            eprintln!(
+                "warning: {} and {} have the same id '{}'",
+                pair[0].0.display(),
+                pair[1].0.display(),
+                pair[0].1.id
+            );
+        }
+    }
+    Ok(recipes.into_iter().map(|(_, r)| r).collect())
 }
 
 pub fn load_file(path: &Path) -> Result<Recipe> {
@@ -154,7 +165,10 @@ fn split_front_matter(text: &str) -> Result<(&str, &str)> {
         bail!("front matter has no closing '---'");
     };
     let front = &rest[..end];
-    let body = rest[end + 4..].trim_start_matches(['-', '\r', '\n']);
+    // The body starts on the line after the closing '---'. Trimming dashes
+    // instead would eat the '-' of a body that starts with a bullet list.
+    let after = &rest[end + 1..];
+    let body = after.split_once('\n').map_or("", |(_, body)| body);
     Ok((front, body))
 }
 
