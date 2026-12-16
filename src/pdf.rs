@@ -1,15 +1,16 @@
 //! Output layer: lays out the book as a PDF.
 //!
 //! Page order: front page, contents, then per chapter an opening page with a
-//! coloured bar followed by its recipes, one recipe per page. genpdf handles
-//! line wrapping and page breaks; a custom page decorator draws everything
-//! that is not flowing text (front page, bars, running headers, page numbers).
+//! coloured bar, a contents page listing the chapter's recipes, and the
+//! recipes, one recipe per page. genpdf handles line wrapping and page breaks;
+//! a custom page decorator draws everything that is not flowing text (front
+//! page, bars, running headers, page numbers).
 //! Coloured areas are a one-pixel image stretched to size: genpdf cannot fill
 //! shapes, and an image gives one solid colour without stripes.
 //!
 //! Marker elements tell the decorator what kind the next page is. The PDF is
-//! rendered twice: the first pass records on which page each chapter starts,
-//! the second writes those page numbers into the contents.
+//! rendered twice: the first pass records on which page each chapter and
+//! recipe starts, the second writes those page numbers into the contents.
 
 use crate::book::{self, Book, Chapter};
 use crate::format::Doc;
@@ -63,6 +64,14 @@ struct State {
     page: usize,
     /// Physical page of each chapter's opening page.
     chapter_pages: Vec<Option<usize>>,
+    /// Physical first page of each recipe, per chapter.
+    recipe_pages: Vec<Vec<Option<usize>>>,
+}
+
+/// Printed page numbers found in the first pass, for the contents pages.
+struct Pages {
+    chapters: Vec<Option<usize>>,
+    recipes: Vec<Vec<Option<usize>>>,
 }
 
 impl State {
@@ -74,6 +83,24 @@ impl State {
 }
 
 type Shared = Rc<RefCell<State>>;
+
+/// Zero-size element that records the current page as the first page of
+/// recipe `.2` in chapter `.1`.
+struct MarkRecipe(Shared, usize, usize);
+
+impl Element for MarkRecipe {
+    fn render(
+        &mut self,
+        _: &genpdf::Context,
+        _: render::Area<'_>,
+        _: style::Style,
+    ) -> Result<RenderResult, genpdf::error::Error> {
+        let mut s = self.0.borrow_mut();
+        let page = s.page;
+        s.recipe_pages[self.1][self.2].get_or_insert(page);
+        Ok(RenderResult::default())
+    }
+}
 
 /// Zero-size element that sets the kind of the next page.
 struct NextPage(Shared, PageKind);
@@ -183,11 +210,12 @@ impl genpdf::PageDecorator for Chrome {
 
 /// Builds the document. `pages` holds the printed page number of each
 /// chapter, known only after the first pass.
-fn document(b: &Book, pages: &[Option<usize>]) -> Result<(genpdf::Document, Shared)> {
+fn document(b: &Book, pages: &Pages) -> Result<(genpdf::Document, Shared)> {
     let state = Rc::new(RefCell::new(State {
         kind: PageKind::Front,
         page: 0,
         chapter_pages: vec![None; b.chapters.len()],
+        recipe_pages: b.chapters.iter().map(|c| vec![None; c.docs.len()]).collect(),
     }));
 
     let mut pdf = genpdf::Document::new(font_family()?);
@@ -208,13 +236,19 @@ fn document(b: &Book, pages: &[Option<usize>]) -> Result<(genpdf::Document, Shar
     // Front page is drawn by the decorator; move on to the contents.
     pdf.push(NextPage(state.clone(), PageKind::Contents));
     pdf.push(elements::PageBreak::new());
-    contents(&mut pdf, b, pages)?;
+    contents(&mut pdf, b, &pages.chapters)?;
 
     for (i, chapter) in b.chapters.iter().enumerate() {
         pdf.push(NextPage(state.clone(), PageKind::Opening(i)));
         pdf.push(elements::PageBreak::new());
         pdf.push(NextPage(state.clone(), PageKind::Recipe(i)));
-        recipes(&mut pdf, chapter);
+        pdf.push(elements::PageBreak::new());
+        chapter_contents(&mut pdf, chapter, &pages.recipes[i])?;
+        for (j, doc) in chapter.docs.iter().enumerate() {
+            pdf.push(elements::PageBreak::new());
+            pdf.push(MarkRecipe(state.clone(), i, j));
+            recipe(&mut pdf, doc);
+        }
     }
     Ok((pdf, state))
 }
@@ -227,16 +261,47 @@ fn contents(pdf: &mut genpdf::Document, b: &Book, pages: &[Option<usize>]) -> Re
             label: format!("Chapter {}:", chapter.number),
             title: chapter.title.clone(),
             page: page.map(|p| p.to_string()).unwrap_or_default(),
+            font_size: 14,
         });
     }
     Ok(())
 }
 
+/// Contents of one chapter: its recipes in two columns, filled top to
+/// bottom, left column first.
+fn chapter_contents(pdf: &mut genpdf::Document, chapter: &Chapter, pages: &[Option<usize>]) -> Result<()> {
+    pdf.push(elements::Paragraph::new("Recipes").styled(style::Style::new().bold().with_font_size(18)));
+    pdf.push(elements::Break::new(1.0));
+
+    let line = |j: usize| ContentsLine {
+        label: String::new(),
+        title: chapter.docs[j].title.clone(),
+        page: pages[j].map(|p| p.to_string()).unwrap_or_default(),
+        font_size: 10,
+    };
+    let rows = chapter.docs.len().div_ceil(2);
+    let mut table = elements::TableLayout::new(vec![1, 1]);
+    for row in 0..rows {
+        let mut r = table.row();
+        r.push_element(line(row).padded(genpdf::Margins::trbl(0, 6, 0, 0)));
+        if row + rows < chapter.docs.len() {
+            r.push_element(line(row + rows).padded(genpdf::Margins::trbl(0, 0, 0, 6)));
+        } else {
+            r.push_element(elements::Paragraph::new(""));
+        }
+        r.push().map_err(|e| anyhow!("{e}"))?;
+    }
+    pdf.push(table);
+    Ok(())
+}
+
 /// "Chapter 1:  Breakfast . . . . . . . . 1", dots aligned across lines.
+/// Without a label the title starts at the left edge.
 struct ContentsLine {
     label: String,
     title: String,
     page: String,
+    font_size: u8,
 }
 
 impl Element for ContentsLine {
@@ -247,7 +312,7 @@ impl Element for ContentsLine {
         base: style::Style,
     ) -> Result<RenderResult, genpdf::error::Error> {
         let fonts = &ctx.font_cache;
-        let text = base.with_font_size(14);
+        let text = base.with_font_size(self.font_size);
         let grey = text.with_color(GREY);
         let height = text.line_height(fonts) * 1.8;
         if area.size().height < height {
@@ -255,30 +320,26 @@ impl Element for ContentsLine {
         }
         let width = area.size().width;
 
-        let label = grey.str_width(fonts, &self.label);
-        area.print_str(fonts, Position::new(0, 0), grey, &self.label)?;
-        let title_x = label + Mm::from(2.5);
+        let title_x = if self.label.is_empty() {
+            Mm::from(0.0)
+        } else {
+            area.print_str(fonts, Position::new(0, 0), grey, &self.label)?;
+            grey.str_width(fonts, &self.label) + Mm::from(2.5)
+        };
         area.print_str(fonts, Position::new(title_x, Mm::from(0.0)), text, &self.title)?;
         let page_x = width - text.str_width(fonts, &self.page);
         area.print_str(fonts, Position::new(page_x, Mm::from(0.0)), text, &self.page)?;
 
         // Dots on a fixed grid from the right edge, so they line up.
-        let step = Mm::from(2.5);
-        let start = title_x + text.str_width(fonts, &self.title) + Mm::from(2.0);
-        let mut x = width - Mm::from(10.0);
+        let step = Mm::from(f64::from(self.font_size) * 0.18);
+        let start = title_x + text.str_width(fonts, &self.title) + step;
+        let mut x = width - step * 4.0;
         while x > start {
             area.print_str(fonts, Position::new(x, Mm::from(0.0)), grey, ".")?;
             x -= step;
         }
 
         Ok(RenderResult { size: Size::new(width, height), has_more: false })
-    }
-}
-
-fn recipes(pdf: &mut genpdf::Document, chapter: &Chapter) {
-    for doc in &chapter.docs {
-        pdf.push(elements::PageBreak::new());
-        recipe(pdf, doc);
     }
 }
 
@@ -320,15 +381,23 @@ fn recipe(pdf: &mut genpdf::Document, doc: &Doc) {
 }
 
 pub fn render(b: &Book, output: &Path) -> Result<()> {
-    // Pass 1: find the page on which each chapter starts.
-    let (pdf, state) = document(b, &vec![None; b.chapters.len()])?;
+    // Pass 1: find the page on which each chapter and recipe starts.
+    let empty = Pages {
+        chapters: vec![None; b.chapters.len()],
+        recipes: b.chapters.iter().map(|c| vec![None; c.docs.len()]).collect(),
+    };
+    let (pdf, state) = document(b, &empty)?;
     pdf.render(std::io::sink()).map_err(|e| anyhow!("rendering PDF: {e}"))?;
-    let pages: Vec<Option<usize>> = {
+    let pages = {
         let s = state.borrow();
-        s.chapter_pages.iter().map(|p| p.and_then(|p| s.number(p))).collect()
+        let number = |p: &Option<usize>| p.and_then(|p| s.number(p));
+        Pages {
+            chapters: s.chapter_pages.iter().map(number).collect(),
+            recipes: s.recipe_pages.iter().map(|c| c.iter().map(number).collect()).collect(),
+        }
     };
 
-    // Pass 2: the same layout, with page numbers in the contents.
+    // Pass 2: the same layout, with page numbers in the contents pages.
     let (pdf, _) = document(b, &pages)?;
     pdf.render_to_file(output).map_err(|e| anyhow!("rendering PDF: {e}"))?;
     Ok(())
