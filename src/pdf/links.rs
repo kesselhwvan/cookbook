@@ -7,9 +7,8 @@ use anyhow::Result;
 /// Adds the recorded links: contents lines jump to their chapter or recipe,
 /// running headers back to the contents pages. genpdf cannot write links,
 /// so this edits the finished PDF.
-pub(super) fn add(pdf: &[u8], state: &State) -> Result<Vec<u8>> {
+pub(super) fn add(doc: &mut lopdf::Document, state: &State) -> Result<()> {
     use lopdf::{Object, dictionary};
-    let mut doc = lopdf::Document::load_mem(pdf)?;
     let pages = doc.get_pages(); // physical page number (from 1) -> object id
     let pt = |mm: f64| Object::Real(mm * 72.0 / 25.4);
 
@@ -49,8 +48,5 @@ pub(super) fn add(pdf: &[u8], state: &State) -> Result<Vec<u8>> {
         }
     }
 
-    doc.version = "1.4".into();
-    let mut out = Vec::new();
-    doc.save_to(&mut out)?;
-    Ok(out)
+    Ok(())
 }
