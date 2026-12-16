@@ -36,9 +36,6 @@ pub fn render(docs: &[Doc], output: &Path) -> Result<()> {
         }
 
         pdf.push(elements::Paragraph::new(&doc.title).styled(style::Style::new().bold().with_font_size(24)));
-        if let Some(byline) = &doc.byline {
-            pdf.push(elements::Paragraph::new(byline).styled(style::Style::new().italic().with_color(grey)));
-        }
         for line in &doc.meta {
             pdf.push(elements::Paragraph::new(line).styled(style::Style::new().with_color(grey)));
         }
