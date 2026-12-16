@@ -116,15 +116,19 @@ fn ingredient(i: &Ingredient) -> String {
     s
 }
 
-/// Pluralizes spelled-out units ("2 cloves") but not abbreviations ("2 tbsp").
+/// Pluralizes spelled-out units ("2 cloves", "8 leaves") but not abbreviations ("2 tbsp").
 fn unit(u: &str, q: f64) -> String {
     const ABBREVIATIONS: &[&str] = &[
         "g", "kg", "mg", "ml", "cl", "dl", "l", "tsp", "tbsp", "oz", "lb",
     ];
-    if q > 1.0 && !ABBREVIATIONS.contains(&u) && !u.ends_with('s') {
-        format!("{u}s")
-    } else {
+    if q <= 1.0 || ABBREVIATIONS.contains(&u) || u.ends_with('s') {
         u.to_string()
+    } else if let Some(stem) = u.strip_suffix('f') {
+        format!("{stem}ves") // leaf -> leaves
+    } else if u.ends_with("ch") || u.ends_with("sh") {
+        format!("{u}es") // pinch -> pinches
+    } else {
+        format!("{u}s")
     }
 }
 

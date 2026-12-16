@@ -32,9 +32,11 @@ const CHAPTER_COLORS: &[(&str, usize)] = &[
     ("breakfast", 0),
     ("lunch", 8),
     ("dinner", 2),
-    ("dip", 6),
+    ("dips", 6),
     ("baking", 9),
-    ("dessert", 4),
+    ("desserts", 4),
+    ("soups", 1),
+    ("drinks", 7),
 ];
 
 pub struct Chapter {

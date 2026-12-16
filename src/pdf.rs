@@ -156,7 +156,7 @@ impl genpdf::PageDecorator for Chrome {
                 let small = base.with_font_size(9).with_color(GREY);
                 let line = small.line_height(&ctx.font_cache);
 
-                // Running header: "Chapter 4" left, "Dip" right, rule below.
+                // Running header: "Chapter 4" left, "Dips" right, rule below.
                 let _ = area.print_str(&ctx.font_cache, Position::new(0, 0), small, format!("Chapter {number}"));
                 self.right(ctx, &area, 0.0, small, title);
                 let rule_y = line + Mm::from(1.5);

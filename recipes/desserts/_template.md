@@ -2,7 +2,7 @@
 id: recipe-XXXX
 title: recipe name
 category: category
-chapter: dessert
+chapter: desserts
 cuisine: cuisine
 created: YYYY-MM-DD
 modified: YYYY-MM-DD
