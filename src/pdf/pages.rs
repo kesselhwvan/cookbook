@@ -134,13 +134,13 @@ impl genpdf::PageDecorator for Chrome {
                 let title = base.bold().with_font_size(40);
                 let author = base.with_font_size(18);
                 let edition = base.with_font_size(11).with_color(GREY);
-                self.centered(ctx, &area, 105.0, title, book::TITLE);
-                self.centered(ctx, &area, 128.0, author, book::AUTHOR);
-                self.centered(ctx, &area, 160.0, edition, &self.edition);
+                self.centered(ctx, &area, 75.0, title, book::TITLE);
+                self.centered(ctx, &area, 98.0, author, book::AUTHOR);
+                self.centered(ctx, &area, 130.0, edition, &self.edition);
                 // Orange bar over the Dutch flag (red, white, blue), all
-                // full width and touching, centred in the space above the title.
-                let (orange, stripe) = (12.0, 18.0);
-                let mut y = (88.0 - orange - 3.0 * stripe) / 2.0;
+                // full width and touching, centred at 75% of the page height.
+                let (orange, stripe) = (9.0, 14.0);
+                let mut y = PAGE_HEIGHT * 0.75 - (orange + 3.0 * stripe) / 2.0;
                 fill(&area, 0.0, y, PAGE_WIDTH, orange, book::FRONT_ORANGE);
                 y += orange;
                 for rgb in book::FLAG {
