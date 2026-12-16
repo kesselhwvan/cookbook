@@ -1,7 +1,6 @@
 ---
 id: recipe-0002
 title: whipped feta
-author: suzy karadsheh
 category: dip
 cuisine: mediterranean
 created: 2026-12-16
@@ -10,7 +9,6 @@ image:
 
 equipment:
   - food processor
-  - serving plate
 
 time:
   value: 10
@@ -29,7 +27,7 @@ dietary_restrictions:
   soy_free: true
 
 ingredients:
-  - name: feta, block in brine
+  - name: feta
     quantity: 225
     unit: g
   - name: greek yoghurt

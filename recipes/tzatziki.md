@@ -1,7 +1,6 @@
 ---
 id: recipe-0001
 title: tzatziki
-author: hugo van kessel
 category: dip
 cuisine: greek
 created: 2026-12-16
