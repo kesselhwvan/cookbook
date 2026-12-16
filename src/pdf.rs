@@ -66,6 +66,8 @@ struct State {
     chapter_pages: Vec<Option<usize>>,
     /// Physical first page of each recipe, per chapter.
     recipe_pages: Vec<Vec<Option<usize>>>,
+    /// Physical page of the main contents.
+    contents_page: Option<usize>,
     /// Distance from the top of the page to the bottom of the current
     /// page's content area, in mm. Elements get an area that reaches down
     /// to here, which gives their position on the page.
@@ -85,7 +87,12 @@ struct Link {
 
 #[derive(Clone, Copy)]
 enum Target {
+    /// The main contents page.
+    Contents,
+    /// A chapter's opening page.
     Chapter(usize),
+    /// A chapter's contents page, right after its opening page.
+    ChapterContents(usize),
     /// Chapter index, recipe index.
     Recipe(usize, usize),
 }
@@ -179,7 +186,10 @@ impl genpdf::PageDecorator for Chrome {
                 self.centered(ctx, &area, 160.0, edition, &self.edition);
                 area.add_margins(MARGIN);
             }
-            PageKind::Contents => area.add_margins(MARGIN),
+            PageKind::Contents => {
+                state.contents_page.get_or_insert(page);
+                area.add_margins(MARGIN);
+            }
             PageKind::Opening(i) => {
                 state.chapter_pages[i].get_or_insert(page);
                 let (number, title, rgb) = &self.chapters[i];
@@ -207,8 +217,24 @@ impl genpdf::PageDecorator for Chrome {
                 let line = small.line_height(&ctx.font_cache);
 
                 // Running header: "Chapter 4" left, "Dips" right, rule below.
-                let _ = area.print_str(&ctx.font_cache, Position::new(0, 0), small, format!("Chapter {number}"));
+                // The left side links to the main contents, the right side to
+                // the chapter's contents.
+                let label = format!("Chapter {number}");
+                let _ = area.print_str(&ctx.font_cache, Position::new(0, 0), small, &label);
                 self.right(ctx, &area, 0.0, small, title);
+                let h = f64::from(line);
+                let left_w = f64::from(small.str_width(&ctx.font_cache, &label));
+                let right_w = f64::from(small.str_width(&ctx.font_cache, title));
+                state.links.push(Link {
+                    page,
+                    rect: (MARGIN - 1.0, 13.0, MARGIN + left_w + 1.0, 15.0 + h),
+                    target: Target::Contents,
+                });
+                state.links.push(Link {
+                    page,
+                    rect: (PAGE_WIDTH - MARGIN - right_w - 1.0, 13.0, PAGE_WIDTH - MARGIN + 1.0, 15.0 + h),
+                    target: Target::ChapterContents(i),
+                });
                 let rule_y = line + Mm::from(1.5);
                 area.draw_line(
                     vec![Position::new(0, rule_y), Position::new(area.size().width, rule_y)],
@@ -240,6 +266,7 @@ fn document(b: &Book, pages: &Pages) -> Result<(genpdf::Document, Shared)> {
         page: 0,
         chapter_pages: vec![None; b.chapters.len()],
         recipe_pages: b.chapters.iter().map(|c| vec![None; c.docs.len()]).collect(),
+        contents_page: None,
         bottom: PAGE_HEIGHT - MARGIN,
         links: Vec::new(),
     }));
@@ -456,9 +483,9 @@ pub fn render(b: &Book, output: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Makes the contents lines clickable: adds a link annotation over each
-/// line that jumps to its chapter or recipe. genpdf cannot write links, so
-/// this edits the finished PDF.
+/// Adds the recorded links: contents lines jump to their chapter or recipe,
+/// running headers back to the contents pages. genpdf cannot write links,
+/// so this edits the finished PDF.
 fn add_links(pdf: &[u8], state: &State) -> Result<Vec<u8>> {
     use lopdf::{Object, dictionary};
     let mut doc = lopdf::Document::load_mem(pdf)?;
@@ -467,7 +494,9 @@ fn add_links(pdf: &[u8], state: &State) -> Result<Vec<u8>> {
 
     for link in &state.links {
         let target = match link.target {
+            Target::Contents => state.contents_page,
             Target::Chapter(i) => state.chapter_pages[i],
+            Target::ChapterContents(i) => state.chapter_pages[i].map(|p| p + 1),
             Target::Recipe(i, j) => state.recipe_pages[i][j],
         };
         let (Some(&target), Some(&page)) = (
