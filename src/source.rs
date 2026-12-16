@@ -5,13 +5,15 @@
 use anyhow::{Context, Result, bail};
 use pulldown_cmark::{Event, HeadingLevel, Parser, Tag, TagEnd};
 use serde::Deserialize;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 #[derive(Debug, Deserialize)]
 pub struct Recipe {
     pub id: String,
     pub title: String,
     pub category: Option<String>,
+    /// Chapter slug, e.g. `dips`. Decides where the recipe goes in the book.
+    pub chapter: String,
     pub cuisine: Option<String>,
     // Read but not printed yet.
     #[allow(dead_code)]
@@ -89,15 +91,42 @@ pub enum Block {
     Bullets(Vec<String>),
 }
 
-/// Loads every `.md` file in `dir`, sorted by recipe id.
-pub fn load_dir(dir: &Path) -> Result<Vec<Recipe>> {
-    let mut recipes = Vec::new();
+/// Every recipe file under `dir`, searched recursively and sorted by path.
+/// Files whose name starts with `_` (templates) are skipped.
+pub fn recipe_files(dir: &Path) -> Result<Vec<PathBuf>> {
+    let mut files = Vec::new();
     for entry in std::fs::read_dir(dir).with_context(|| format!("reading {}", dir.display()))? {
         let path = entry?.path();
-        if path.extension().is_some_and(|e| e == "md") {
-            let recipe = load_file(&path).with_context(|| format!("in {}", path.display()))?;
-            recipes.push(recipe);
+        if path.is_dir() {
+            files.extend(recipe_files(&path)?);
+        } else if path.extension().is_some_and(|e| e == "md")
+            && !path.file_name().unwrap().to_string_lossy().starts_with('_')
+        {
+            files.push(path);
         }
+    }
+    files.sort();
+    Ok(files)
+}
+
+/// Loads every recipe under `dir`, sorted by recipe id.
+pub fn load_dir(dir: &Path) -> Result<Vec<Recipe>> {
+    let mut recipes = Vec::new();
+    for path in recipe_files(dir)? {
+        let recipe = load_file(&path).with_context(|| format!("in {}", path.display()))?;
+        // The front matter decides the chapter; a different folder is only a warning.
+        let folder = path.parent().filter(|p| *p != dir).and_then(|p| p.file_name());
+        if let Some(folder) = folder {
+            if folder.to_string_lossy() != recipe.chapter {
+                eprintln!(
+                    "warning: {} has chapter '{}' but is in folder '{}'",
+                    path.display(),
+                    recipe.chapter,
+                    folder.to_string_lossy()
+                );
+            }
+        }
+        recipes.push(recipe);
     }
     recipes.sort_by(|a, b| a.id.cmp(&b.id));
     Ok(recipes)
@@ -107,6 +136,10 @@ pub fn load_file(path: &Path) -> Result<Recipe> {
     let text = std::fs::read_to_string(path)?;
     let (front, body) = split_front_matter(&text)?;
     let mut recipe: Recipe = serde_yaml::from_str(front).context("invalid front matter")?;
+    recipe.chapter = recipe.chapter.trim().to_lowercase();
+    if recipe.chapter.is_empty() {
+        bail!("'chapter' in the front matter is empty");
+    }
     recipe.sections = parse_body(body);
     Ok(recipe)
 }
