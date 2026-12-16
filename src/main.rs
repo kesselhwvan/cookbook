@@ -15,6 +15,8 @@ enum Command {
     List,
     /// Show one recipe
     Show { name: String },
+    /// export
+    Pdf,
 }
 
 fn main() {
@@ -23,14 +25,6 @@ fn main() {
     match cli.command {
         Command::List => commands::list_recipes(),
         Command::Show { name } => commands::show_recipe(&name),
-    }
-}
-
-fn main() {
-    let cli = Cli::parse();
-
-    match cli.command {
-        Command::List => commands::list_recipes(),
-        Command::Show { name } => commands::show_recipe(&name),
+        Command::Pdf => pdf::print_pdf(),
     }
 }
