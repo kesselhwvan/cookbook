@@ -556,12 +556,21 @@ fn add_links(pdf: &[u8], state: &State) -> Result<Vec<u8>> {
             continue;
         };
         let (x0, y0, x1, y1) = link.rect;
+        // A GoTo action rather than a plain /Dest: more viewers (phone apps,
+        // in-app previews) follow it. /F 4 marks the link as printable,
+        // which some viewers require before they show it at all.
         let annot = doc.add_object(dictionary! {
             "Type" => "Annot",
             "Subtype" => "Link",
             "Rect" => vec![pt(x0), pt(PAGE_HEIGHT - y1), pt(x1), pt(PAGE_HEIGHT - y0)],
             "Border" => vec![0.into(), 0.into(), 0.into()],
-            "Dest" => vec![target.into(), "Fit".into()],
+            "F" => 4,
+            "P" => page,
+            "A" => dictionary! {
+                "Type" => "Action",
+                "S" => "GoTo",
+                "D" => vec![target.into(), "Fit".into()],
+            },
         });
         let page = doc.get_object_mut(page)?.as_dict_mut()?;
         match page.get_mut(b"Annots") {
@@ -570,6 +579,7 @@ fn add_links(pdf: &[u8], state: &State) -> Result<Vec<u8>> {
         }
     }
 
+    doc.version = "1.4".into();
     let mut out = Vec::new();
     doc.save_to(&mut out)?;
     Ok(out)
