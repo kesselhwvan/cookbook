@@ -1,9 +1,10 @@
-//! Markdown recipes -> Recipe (data) -> Doc (formatted text) -> PDF.
+//! Markdown recipes -> Recipe (data) -> Book (chapters of Doc, formatted text) -> PDF.
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
+mod book;
 mod commands;
 mod format;
 mod pdf;
@@ -12,7 +13,7 @@ mod source;
 /// Cookbook
 #[derive(Parser)]
 struct Cli {
-    /// Folder with the Markdown recipes
+    /// Folder with the Markdown recipes (searched recursively)
     #[arg(short, long, global = true, default_value = "recipes")]
     recipes: PathBuf,
 
@@ -43,11 +44,16 @@ fn main() -> Result<()> {
         Command::Pdf { output } => {
             // 1. Source layer: read and parse every .md file.
             let recipes = source::load_dir(&cli.recipes)?;
-            // 2. Conversion layer: turn raw data into display-ready text.
-            let docs: Vec<format::Doc> = recipes.iter().map(format::to_doc).collect();
-            // 3. Output layer: render the formatted text to a PDF.
-            pdf::render(&docs, &output)?;
-            println!("Wrote {} recipe(s) to {}", docs.len(), output.display());
+            // 2. Conversion layer: format each recipe and group them into chapters.
+            let book = book::build(&recipes);
+            // 3. Output layer: render the book to a PDF.
+            pdf::render(&book, &output)?;
+            println!(
+                "Wrote {} recipe(s) in {} chapter(s) to {}",
+                recipes.len(),
+                book.chapters.len(),
+                output.display()
+            );
             Ok(())
         }
     }

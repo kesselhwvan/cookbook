@@ -1,20 +1,24 @@
-use anyhow::{Context, Result};
+use crate::source::recipe_files;
+use anyhow::{Result, bail};
 use std::fs;
 use std::path::Path;
 
 pub fn list_recipes(dir: &Path) -> Result<()> {
-    for entry in fs::read_dir(dir).with_context(|| format!("no recipes folder at {}", dir.display()))? {
-        let path = entry?.path();
-        if path.extension().is_some_and(|ext| ext == "md") {
-            println!("{}", path.file_stem().unwrap().to_string_lossy());
-        }
+    for path in recipe_files(dir)? {
+        let rel = path.strip_prefix(dir).unwrap_or(&path).with_extension("");
+        println!("{}", rel.display());
     }
     Ok(())
 }
 
+/// Shows a recipe by file name, e.g. `tzatziki`, in any chapter folder.
 pub fn show_recipe(dir: &Path, name: &str) -> Result<()> {
-    let path = dir.join(format!("{name}.md"));
-    let text = fs::read_to_string(&path).with_context(|| format!("recipe not found: {}", path.display()))?;
-    println!("{text}");
+    let found = recipe_files(dir)?
+        .into_iter()
+        .find(|p| p.file_stem().is_some_and(|s| s == name));
+    let Some(path) = found else {
+        bail!("recipe not found: {name}");
+    };
+    println!("{}", fs::read_to_string(&path)?);
     Ok(())
 }
