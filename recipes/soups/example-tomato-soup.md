@@ -2,7 +2,7 @@
 id: recipe-9002
 title: tomato soup
 category: soup
-chapter: soup
+chapter: soups
 cuisine: dutch
 created: 2026-12-16
 modified: 2026-12-16
