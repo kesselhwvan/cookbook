@@ -11,22 +11,30 @@ pub const AUTHOR: &str = "Hugo van Kessel";
 /// follow in alphabetical order.
 const FIRST: &[&str] = &["breakfast", "lunch", "dinner"];
 
-/// Light colours for the bar on each chapter's opening page.
-const COLORS: &[(&str, (u8, u8, u8))] = &[
-    ("breakfast", (250, 226, 150)), // yellow
-    ("lunch", (192, 225, 182)),     // green
-    ("dinner", (240, 178, 172)),    // red
-    ("dips", (172, 206, 236)),      // blue
-    ("baking", (208, 178, 144)),    // brown
-    ("desserts", (212, 192, 232)),  // lavender
+/// Light colours for the chapter bars and the front page, in the order
+/// they appear as stripes on the front page.
+pub const PALETTE: &[(u8, u8, u8)] = &[
+    (250, 226, 150), // yellow
+    (246, 200, 152), // orange
+    (240, 178, 172), // red
+    (240, 192, 212), // pink
+    (212, 192, 232), // lavender
+    (190, 200, 226), // slate
+    (172, 206, 236), // blue
+    (166, 216, 210), // teal
+    (192, 225, 182), // green
+    (208, 178, 144), // brown
 ];
 
-/// Used in turn for chapters without a colour of their own.
-const SPARE_COLORS: &[(u8, u8, u8)] = &[
-    (166, 216, 210), // teal
-    (246, 200, 152), // orange
-    (240, 192, 212), // pink
-    (204, 204, 204), // grey
+/// Chapters with a colour of their own (index into `PALETTE`). Any other
+/// chapter gets the next palette colour that no chapter uses yet.
+const CHAPTER_COLORS: &[(&str, usize)] = &[
+    ("breakfast", 0),
+    ("lunch", 8),
+    ("dinner", 2),
+    ("dips", 6),
+    ("baking", 9),
+    ("desserts", 4),
 ];
 
 pub struct Chapter {
@@ -47,18 +55,19 @@ pub fn build(recipes: &[Recipe]) -> Book {
     slugs.sort_by_key(|s| (FIRST.iter().position(|f| f == s).unwrap_or(FIRST.len()), *s));
     slugs.dedup();
 
-    let mut spare = SPARE_COLORS.iter().cycle();
+    // Fixed colours first, then free palette colours for new chapters.
+    let fixed = |slug: &str| CHAPTER_COLORS.iter().find(|(s, _)| *s == slug).map(|(_, c)| *c);
+    let mut free = (0..PALETTE.len())
+        .filter(|i| !CHAPTER_COLORS.iter().any(|(_, c)| c == i))
+        .chain((0..PALETTE.len()).cycle());
+
     let chapters = slugs
         .iter()
         .enumerate()
         .map(|(i, slug)| Chapter {
             number: i + 1,
             title: format::capitalize(&slug.replace(['-', '_'], " ")),
-            color: COLORS
-                .iter()
-                .find(|(s, _)| s == slug)
-                .map(|(_, c)| *c)
-                .unwrap_or_else(|| *spare.next().unwrap()),
+            color: PALETTE[fixed(slug).unwrap_or_else(|| free.next().unwrap())],
             docs: recipes
                 .iter()
                 .filter(|r| r.chapter == *slug)

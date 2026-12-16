@@ -80,12 +80,8 @@ pub fn to_doc(r: &Recipe) -> Doc {
     if !r.equipment.is_empty() {
         sections.push(DocSection {
             heading: "Equipment".into(),
-            blocks: vec![Block::Paragraph(
-                r.equipment
-                    .iter()
-                    .map(|e| capitalize(e))
-                    .collect::<Vec<_>>()
-                    .join(", "),
+            blocks: vec![Block::Bullets(
+                r.equipment.iter().map(|e| capitalize(e)).collect(),
             )],
         });
     }

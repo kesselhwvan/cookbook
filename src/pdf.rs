@@ -4,6 +4,8 @@
 //! coloured bar followed by its recipes, one recipe per page. genpdf handles
 //! line wrapping and page breaks; a custom page decorator draws everything
 //! that is not flowing text (front page, bars, running headers, page numbers).
+//! Coloured areas are a one-pixel image stretched to size: genpdf cannot fill
+//! shapes, and an image gives one solid colour without stripes.
 //!
 //! Marker elements tell the decorator what kind the next page is. The PDF is
 //! rendered twice: the first pass records on which page each chapter starts,
@@ -13,7 +15,7 @@ use crate::book::{self, Book, Chapter};
 use crate::format::Doc;
 use crate::source::Block;
 use anyhow::{Result, anyhow};
-use genpdf::{Alignment, Element, Mm, Position, RenderResult, elements, fonts, render, style};
+use genpdf::{Element, Mm, Position, RenderResult, Rotation, Scale, Size, elements, fonts, render, style};
 use std::cell::RefCell;
 use std::path::Path;
 use std::rc::Rc;
@@ -24,6 +26,14 @@ const MARGIN: f64 = 20.0;
 /// Share of the page width covered by the bar on chapter opening pages.
 const BAR_SHARE: f64 = 0.15;
 const GREY: style::Color = style::Color::Rgb(110, 110, 110);
+
+/// Fills a rectangle (in mm, from the top left of `area`) with one colour.
+fn fill(area: &render::Area<'_>, x: f64, y: f64, w: f64, h: f64, (r, g, b): (u8, u8, u8)) {
+    let pixel = image::DynamicImage::ImageRgb8(image::RgbImage::from_pixel(1, 1, image::Rgb([r, g, b])));
+    // At 25.4 dpi one pixel is 1 mm; the scale stretches it to w x h mm.
+    // Images are placed by their lower left corner.
+    area.add_image(&pixel, Position::new(x, y + h), Scale::new(w, h), Rotation::from_degrees(0.0), Some(25.4));
+}
 
 // Fonts are compiled into the binary, so it runs from any folder.
 fn font_family() -> Result<fonts::FontFamily<fonts::FontData>> {
@@ -123,14 +133,8 @@ impl genpdf::PageDecorator for Chrome {
             PageKind::Opening(i) => {
                 state.chapter_pages[i].get_or_insert(page);
                 let (number, title, rgb) = &self.chapters[i];
-                // genpdf draws only 1 pt lines, so fill the bar with dense strokes.
-                let bar = style::Style::new().with_color(style::Color::Rgb(rgb.0, rgb.1, rgb.2));
                 let width = PAGE_WIDTH * BAR_SHARE;
-                let mut x = 0.0;
-                while x <= width {
-                    area.draw_line(vec![Position::new(x, 0), Position::new(x, PAGE_HEIGHT)], bar);
-                    x += 0.25;
-                }
+                fill(&area, 0.0, 0.0, width, PAGE_HEIGHT, *rgb);
                 let left = width + 15.0;
                 let _ = area.print_str(
                     &ctx.font_cache,
@@ -218,26 +222,57 @@ fn document(b: &Book, pages: &[Option<usize>]) -> Result<(genpdf::Document, Shar
 fn contents(pdf: &mut genpdf::Document, b: &Book, pages: &[Option<usize>]) -> Result<()> {
     pdf.push(elements::Paragraph::new("Contents").styled(style::Style::new().bold().with_font_size(24)));
     pdf.push(elements::Break::new(1.5));
-    let mut table = elements::TableLayout::new(vec![1, 10, 2]);
     for (chapter, page) in b.chapters.iter().zip(pages) {
-        let page = page.map(|p| p.to_string()).unwrap_or_default();
-        table
-            .row()
-            .element(elements::Paragraph::new(chapter.number.to_string()).styled(style::Style::new().with_color(GREY)))
-            .element(elements::Paragraph::new(&chapter.title))
-            .element(elements::Paragraph::new(page).aligned(Alignment::Right))
-            .push()
-            .map_err(|e| anyhow!("{e}"))?;
-        table
-            .row()
-            .element(elements::Break::new(0.6))
-            .element(elements::Break::new(0.6))
-            .element(elements::Break::new(0.6))
-            .push()
-            .map_err(|e| anyhow!("{e}"))?;
+        pdf.push(ContentsLine {
+            label: format!("Chapter {}:", chapter.number),
+            title: chapter.title.clone(),
+            page: page.map(|p| p.to_string()).unwrap_or_default(),
+        });
     }
-    pdf.push(table.styled(style::Style::new().with_font_size(14)));
     Ok(())
+}
+
+/// "Chapter 1:  Breakfast . . . . . . . . 1", dots aligned across lines.
+struct ContentsLine {
+    label: String,
+    title: String,
+    page: String,
+}
+
+impl Element for ContentsLine {
+    fn render(
+        &mut self,
+        ctx: &genpdf::Context,
+        area: render::Area<'_>,
+        base: style::Style,
+    ) -> Result<RenderResult, genpdf::error::Error> {
+        let fonts = &ctx.font_cache;
+        let text = base.with_font_size(14);
+        let grey = text.with_color(GREY);
+        let height = text.line_height(fonts) * 1.8;
+        if area.size().height < height {
+            return Ok(RenderResult { size: Size::new(0, 0), has_more: true });
+        }
+        let width = area.size().width;
+
+        let label = grey.str_width(fonts, &self.label);
+        area.print_str(fonts, Position::new(0, 0), grey, &self.label)?;
+        let title_x = label + Mm::from(2.5);
+        area.print_str(fonts, Position::new(title_x, Mm::from(0.0)), text, &self.title)?;
+        let page_x = width - text.str_width(fonts, &self.page);
+        area.print_str(fonts, Position::new(page_x, Mm::from(0.0)), text, &self.page)?;
+
+        // Dots on a fixed grid from the right edge, so they line up.
+        let step = Mm::from(2.5);
+        let start = title_x + text.str_width(fonts, &self.title) + Mm::from(2.0);
+        let mut x = width - Mm::from(10.0);
+        while x > start {
+            area.print_str(fonts, Position::new(x, Mm::from(0.0)), grey, ".")?;
+            x -= step;
+        }
+
+        Ok(RenderResult { size: Size::new(width, height), has_more: false })
+    }
 }
 
 fn recipes(pdf: &mut genpdf::Document, chapter: &Chapter) {
