@@ -1,7 +1,7 @@
 //! The front page illustration: a Dutch flag with the orange pennant
-//! ("wimpel") above it. At the left edge, where the flag hangs on its pole,
-//! everything is attached; further right the flag waves and the pennant
-//! comes loose and lifts away from the red stripe.
+//! ("wimpel") above it. On the left half of the page everything is straight
+//! and attached; on the right half the flag waves and the pennant comes
+//! loose and lifts away from the red stripe. Every band keeps its width.
 //!
 //! genpdf cannot fill curved shapes, so the shapes are written as vector
 //! paths into the first page of the finished PDF.
@@ -15,10 +15,9 @@ use std::fmt::Write;
 /// Vertical centre of the illustration at the pole, in mm from the top.
 const CENTRE: f64 = PAGE_HEIGHT * 0.75;
 const STRIPE: f64 = 14.0;
-/// Width of the pennant at the pole; it tapers to a point.
 const PENNANT: f64 = 9.0;
-/// Where the pennant's point is, in mm from the left.
-const PENNANT_END: f64 = 200.0;
+/// Where the wave starts: halfway across the page.
+const START: f64 = PAGE_WIDTH / 2.0;
 
 /// 0 below `a`, 1 above `b`, smooth in between.
 fn smoothstep(a: f64, b: f64, x: f64) -> f64 {
@@ -26,10 +25,10 @@ fn smoothstep(a: f64, b: f64, x: f64) -> f64 {
     t * t * (3.0 - 2.0 * t)
 }
 
-/// Vertical displacement of the flag at `x`: still at the pole, waving
-/// further out.
+/// Vertical displacement of the flag at `x`: straight up to `START`, then
+/// a wave that grows in over the first few centimetres.
 fn wave(x: f64) -> f64 {
-    5.0 * smoothstep(10.0, 90.0, x) * (TAU * (x - 20.0) / 125.0).sin()
+    6.0 * smoothstep(START, START + 40.0, x) * (TAU * (x - START) / 90.0).sin()
 }
 
 /// Top of the red stripe at `x`, in mm from the top of the page.
@@ -37,15 +36,11 @@ fn flag_top(x: f64) -> f64 {
     CENTRE - (PENNANT + 3.0 * STRIPE) / 2.0 + PENNANT + wave(x)
 }
 
-/// Bottom edge of the pennant: on the red stripe at the pole, then lifting
-/// away and fluttering a little out of step with the flag.
+/// Bottom edge of the pennant: on the red stripe up to `START`, then
+/// lifting away and fluttering a little out of step with the flag.
 fn pennant_bottom(x: f64) -> f64 {
-    let loose = smoothstep(30.0, 175.0, x);
-    flag_top(x) - 12.0 * loose + 3.0 * loose * (TAU * x / 70.0 + 1.0).sin()
-}
-
-fn pennant_width(x: f64) -> f64 {
-    PENNANT * (1.0 - x / PENNANT_END).powf(0.8)
+    let loose = smoothstep(START + 10.0, PAGE_WIDTH, x);
+    flag_top(x) - 10.0 * loose + 2.5 * loose * (TAU * (x - START) / 60.0 + 0.5).sin()
 }
 
 /// A closed, filled path through `top` (left to right) and `bottom` (right
@@ -71,9 +66,8 @@ fn content() -> String {
     shape(&mut out, book::FLAG[0], &edge(0.0), &edge(STRIPE));
     shape(&mut out, book::FLAG[2], &edge(2.0 * STRIPE), &edge(3.0 * STRIPE));
 
-    let along: Vec<f64> = xs.iter().copied().filter(|&x| x < PENNANT_END).chain([PENNANT_END]).collect();
-    let bottom: Vec<(f64, f64)> = along.iter().map(|&x| (x, pennant_bottom(x))).collect();
-    let top: Vec<(f64, f64)> = along.iter().map(|&x| (x, pennant_bottom(x) - pennant_width(x.max(0.0)))).collect();
+    let bottom: Vec<(f64, f64)> = xs.iter().map(|&x| (x, pennant_bottom(x))).collect();
+    let top: Vec<(f64, f64)> = xs.iter().map(|&x| (x, pennant_bottom(x) - PENNANT)).collect();
     shape(&mut out, book::FRONT_ORANGE, &top, &bottom);
     out.push_str("Q\n");
     out
