@@ -1,8 +1,8 @@
 ---
 id: recipe-0009
 title: aperol spritz
-category: cocktail
 chapter: drinks
+category: cocktails
 cuisine: italian
 created: 2026-12-16
 modified: 2026-12-16

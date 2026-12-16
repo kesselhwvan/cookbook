@@ -1,8 +1,8 @@
 ---
 id: recipe-9005
 title: chocolate mousse
-category: dessert
 chapter: desserts
+category: desserts
 cuisine: french
 created: 2026-12-16
 modified: 2026-12-16

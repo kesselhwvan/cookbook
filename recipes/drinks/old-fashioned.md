@@ -1,8 +1,8 @@
 ---
 id: recipe-0005
 title: old fashioned
-category: cocktail
 chapter: drinks
+category: cocktails
 cuisine: american
 created: 2026-12-16
 modified: 2026-12-16

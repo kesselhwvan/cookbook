@@ -11,8 +11,7 @@ pub const AUTHOR: &str = "Hugo van Kessel";
 /// follow in alphabetical order.
 const FIRST: &[&str] = &["breakfast", "lunch", "dinner"];
 
-/// Light colours for the chapter bars and the front page, in the order
-/// they appear as stripes on the front page.
+/// Light colours for the chapter bars.
 pub const PALETTE: &[(u8, u8, u8)] = &[
     (250, 226, 150), // yellow
     (246, 200, 152), // orange
@@ -32,18 +31,33 @@ const CHAPTER_COLORS: &[(&str, usize)] = &[
     ("breakfast", 0),
     ("lunch", 8),
     ("dinner", 2),
-    ("dips", 6),
+    ("sauces-dressings-dips", 6),
     ("baking", 9),
     ("desserts", 4),
     ("soups", 1),
     ("drinks", 7),
+    ("salads", 3),
+    ("basics", 5),
 ];
+
+/// Chapter titles that cannot be made from the slug. Others are the slug
+/// with a capital first letter and spaces for dashes.
+const CHAPTER_TITLES: &[(&str, &str)] = &[("sauces-dressings-dips", "Sauces, Dressings & Dips")];
 
 pub struct Chapter {
     pub number: usize,
     pub title: String,
     pub color: (u8, u8, u8),
+    /// Recipes in book order: ungrouped first, then each group.
     pub docs: Vec<Doc>,
+    /// Consecutive runs of `docs`. The first may have no heading.
+    pub groups: Vec<Group>,
+}
+
+pub struct Group {
+    /// Category heading, e.g. "Pasta"; `None` for ungrouped recipes.
+    pub heading: Option<String>,
+    pub docs: std::ops::Range<usize>,
 }
 
 pub struct Book {
@@ -66,15 +80,19 @@ pub fn build(recipes: &[Recipe]) -> Book {
     let chapters = slugs
         .iter()
         .enumerate()
-        .map(|(i, slug)| Chapter {
-            number: i + 1,
-            title: format::capitalize(&slug.replace(['-', '_'], " ")),
-            color: PALETTE[fixed(slug).unwrap_or_else(|| free.next().unwrap())],
-            docs: recipes
-                .iter()
-                .filter(|r| r.chapter == *slug)
-                .map(format::to_doc)
-                .collect(),
+        .map(|(i, slug)| {
+            let (docs, groups) = group(recipes.iter().filter(|r| r.chapter == *slug));
+            Chapter {
+                number: i + 1,
+                title: CHAPTER_TITLES
+                    .iter()
+                    .find(|(s, _)| s == slug)
+                    .map(|(_, t)| t.to_string())
+                    .unwrap_or_else(|| format::capitalize(&slug.replace(['-', '_'], " "))),
+                color: PALETTE[fixed(slug).unwrap_or_else(|| free.next().unwrap())],
+                docs,
+                groups,
+            }
         })
         .collect();
 
@@ -82,6 +100,28 @@ pub fn build(recipes: &[Recipe]) -> Book {
         chapters,
         edition: format!("{}  ·  Version {}", month_year(), env!("CARGO_PKG_VERSION")),
     }
+}
+
+/// Orders a chapter's recipes into groups: recipes without a category of
+/// their own first, then one group per category in alphabetical order.
+/// Within a group, recipes keep their id order.
+fn group<'a>(recipes: impl Iterator<Item = &'a Recipe>) -> (Vec<Doc>, Vec<Group>) {
+    let mut recipes: Vec<(Option<&str>, &Recipe)> = recipes
+        .map(|r| (r.category.as_deref().filter(|c| *c != r.chapter), r))
+        .collect();
+    // None sorts before Some; the sort is stable, so id order is kept.
+    recipes.sort_by_key(|(category, _)| *category);
+
+    let mut groups: Vec<Group> = Vec::new();
+    for (i, (category, _)) in recipes.iter().enumerate() {
+        let heading = category.map(format::capitalize);
+        match groups.last_mut() {
+            Some(g) if g.heading == heading => g.docs.end = i + 1,
+            _ => groups.push(Group { heading, docs: i..i + 1 }),
+        }
+    }
+    let docs = recipes.into_iter().map(|(_, r)| format::to_doc(r)).collect();
+    (docs, groups)
 }
 
 /// Current month and year (UTC), e.g. "December 2026".

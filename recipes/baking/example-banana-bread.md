@@ -1,8 +1,8 @@
 ---
 id: recipe-9004
 title: banana bread
-category: baking
 chapter: baking
+category: baking
 cuisine: american
 created: 2026-12-16
 modified: 2026-12-16
