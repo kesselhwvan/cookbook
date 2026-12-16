@@ -1,5 +1,6 @@
 use clap::{Parser, Subcommand};
 mod commands;
+mod pdf;
 
 /// Cookbook
 #[derive(Parser)]
@@ -14,6 +15,15 @@ enum Command {
     List,
     /// Show one recipe
     Show { name: String },
+}
+
+fn main() {
+    let cli = Cli::parse();
+
+    match cli.command {
+        Command::List => commands::list_recipes(),
+        Command::Show { name } => commands::show_recipe(&name),
+    }
 }
 
 fn main() {

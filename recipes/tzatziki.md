@@ -7,24 +7,21 @@ cuisine: greek
 created: 2026-12-16
 modified: 2026-12-16
 image:
-  
+
 equipment:
   - grater
   - bowl
-  
+
 time:
+  value: 10
   unit: minutes
-  preparation: 10
-  
+
 yield:
   servings: 4
   quantity: 250
   unit: ml
 
-dietary:
-  vegetarian: true
-  vegan: false
-  pescatarian: true
+dietary_restrictions:
   gluten_free: true
   lactose_free: false
   dairy_free: false
@@ -32,10 +29,6 @@ dietary:
   nut_free: true
   peanut_free: true
   soy_free: true
-  low_carb: true
-  keto: false
-  sugar_free: true
-  low_salt: true
 
 ingredients:
   - name: cucumber
