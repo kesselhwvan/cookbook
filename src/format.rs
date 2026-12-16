@@ -6,7 +6,6 @@ use crate::source::{Block, Ingredient, Quantity, Recipe};
 
 pub struct Doc {
     pub title: String,
-    pub byline: Option<String>,
     pub meta: Vec<String>,
     pub sections: Vec<DocSection>,
 }
@@ -78,7 +77,6 @@ pub fn to_doc(r: &Recipe) -> Doc {
 
     Doc {
         title: capitalize(&r.title),
-        byline: r.author.as_ref().map(|a| format!("by {a}")),
         meta,
         sections,
     }

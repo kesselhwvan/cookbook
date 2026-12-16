@@ -11,7 +11,6 @@ use std::path::Path;
 pub struct Recipe {
     pub id: String,
     pub title: String,
-    pub author: Option<String>,
     pub category: Option<String>,
     pub cuisine: Option<String>,
     // Read but not printed yet.
