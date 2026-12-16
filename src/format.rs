@@ -31,11 +31,18 @@ pub fn to_doc(r: &Recipe) -> Doc {
     if let Some(y) = &r.yields {
         let mut s = String::new();
         if let Some(n) = y.servings {
-            s.push_str(&format!("{n} {}", if n == 1 { "serving" } else { "servings" }));
+            s.push_str(&format!(
+                "{n} {}",
+                if n == 1 { "serving" } else { "servings" }
+            ));
         }
         if let (Some(q), Some(u)) = (y.quantity, &y.unit) {
             let amount = format!("{} {u}", number(q));
-            s = if s.is_empty() { amount } else { format!("{s} ({amount})") };
+            s = if s.is_empty() {
+                amount
+            } else {
+                format!("{s} ({amount})")
+            };
         }
         if !s.is_empty() {
             line.push(s);
@@ -52,27 +59,41 @@ pub fn to_doc(r: &Recipe) -> Doc {
 
     let mut sections = Vec::new();
     // Description first, then ingredients, equipment and the remaining sections.
-    let (desc, rest): (Vec<_>, Vec<_>) =
-        r.sections.iter().partition(|s| s.heading.eq_ignore_ascii_case("description"));
+    let (desc, rest): (Vec<_>, Vec<_>) = r
+        .sections
+        .iter()
+        .partition(|s| s.heading.eq_ignore_ascii_case("description"));
     for s in desc {
-        sections.push(DocSection { heading: String::new(), blocks: s.blocks.clone() });
+        sections.push(DocSection {
+            heading: String::new(),
+            blocks: s.blocks.clone(),
+        });
     }
     if !r.ingredients.is_empty() {
         sections.push(DocSection {
             heading: "Ingredients".into(),
-            blocks: vec![Block::Bullets(r.ingredients.iter().map(ingredient).collect())],
+            blocks: vec![Block::Bullets(
+                r.ingredients.iter().map(ingredient).collect(),
+            )],
         });
     }
     if !r.equipment.is_empty() {
         sections.push(DocSection {
             heading: "Equipment".into(),
             blocks: vec![Block::Paragraph(
-                r.equipment.iter().map(|e| capitalize(e)).collect::<Vec<_>>().join(", "),
+                r.equipment
+                    .iter()
+                    .map(|e| capitalize(e))
+                    .collect::<Vec<_>>()
+                    .join(", "),
             )],
         });
     }
     for s in rest {
-        sections.push(DocSection { heading: s.heading.clone(), blocks: s.blocks.clone() });
+        sections.push(DocSection {
+            heading: s.heading.clone(),
+            blocks: s.blocks.clone(),
+        });
     }
 
     Doc {
@@ -86,9 +107,11 @@ pub fn to_doc(r: &Recipe) -> Doc {
 /// "Salt, adjust to taste", "1 tbsp dill (optional)".
 fn ingredient(i: &Ingredient) -> String {
     let mut s = match (&i.quantity, &i.unit) {
-        (Some(Quantity::Number(q)), Some(u)) => format!("{} {} {}", number(*q), unit(u, *q), i.name),
+        (Some(Quantity::Number(q)), Some(u)) => {
+            format!("{} {} {}", number(*q), unit(u, *q), i.name)
+        }
         (Some(Quantity::Number(q)), None) => format!("{} {}", number(*q), i.name),
-        (Some(Quantity::Text(t)), _) => format!("{}, {t}", capitalize(&i.name)),
+        (Some(Quantity::Text(t)), _) => format!("{} ({t})", capitalize(&i.name)),
         (None, _) => capitalize(&i.name),
     };
     if i.optional {
@@ -99,7 +122,9 @@ fn ingredient(i: &Ingredient) -> String {
 
 /// Pluralizes spelled-out units ("2 cloves") but not abbreviations ("2 tbsp").
 fn unit(u: &str, q: f64) -> String {
-    const ABBREVIATIONS: &[&str] = &["g", "kg", "mg", "ml", "cl", "dl", "l", "tsp", "tbsp", "oz", "lb"];
+    const ABBREVIATIONS: &[&str] = &[
+        "g", "kg", "mg", "ml", "cl", "dl", "l", "tsp", "tbsp", "oz", "lb",
+    ];
     if q > 1.0 && !ABBREVIATIONS.contains(&u) && !u.ends_with('s') {
         format!("{u}s")
     } else {
