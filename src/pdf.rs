@@ -156,7 +156,7 @@ impl genpdf::PageDecorator for Chrome {
                 let small = base.with_font_size(9).with_color(GREY);
                 let line = small.line_height(&ctx.font_cache);
 
-                // Running header: "Chapter 4" left, "Dips" right, rule below.
+                // Running header: "Chapter 4" left, "Dip" right, rule below.
                 let _ = area.print_str(&ctx.font_cache, Position::new(0, 0), small, format!("Chapter {number}"));
                 self.right(ctx, &area, 0.0, small, title);
                 let rule_y = line + Mm::from(1.5);
@@ -165,10 +165,10 @@ impl genpdf::PageDecorator for Chrome {
                     style::Style::new().with_color(style::Color::Rgb(170, 170, 170)),
                 );
 
-                // Page number centred at the bottom.
+                // Page number at the bottom right.
                 if let Some(n) = state.number(page) {
                     let y: f64 = (area.size().height - line).into();
-                    self.centered(ctx, &area, y, small, &n.to_string());
+                    self.right(ctx, &area, y, small, &n.to_string());
                 }
 
                 let top = rule_y + Mm::from(6.0);

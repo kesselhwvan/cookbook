@@ -12,7 +12,7 @@ pub struct Recipe {
     pub id: String,
     pub title: String,
     pub category: Option<String>,
-    /// Chapter slug, e.g. `dips`. Decides where the recipe goes in the book.
+    /// Chapter slug, e.g. `dip`. Decides where the recipe goes in the book.
     pub chapter: String,
     pub cuisine: Option<String>,
     // Read but not printed yet.
