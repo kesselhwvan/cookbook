@@ -39,7 +39,7 @@ ingredients:
   - name: sugar syrup
     quantity: 10
     unit: ml
-  - name: crème de mûre
+  - name: creme de mure
     quantity: 15
     unit: ml
   - name: blackberries
@@ -59,7 +59,7 @@ Gin sour over crushed ice, bled through with blackberry liqueur; a London classi
 
 1. Shake the gin, lemon juice and sugar syrup with ice.
 2. Strain into the glass filled with crushed ice.
-3. Drizzle the crème de mûre over the top so it runs down through the ice.
+3. Drizzle the creme de mure over the top so it runs down through the ice.
 4. Garnish with the blackberries.
 
 ## Notes
@@ -68,4 +68,4 @@ Gin sour over crushed ice, bled through with blackberry liqueur; a London classi
 
 ## Variations
 
-- Use crème de cassis instead of crème de mûre.
+- Use creme de cassis instead of creme de mure.

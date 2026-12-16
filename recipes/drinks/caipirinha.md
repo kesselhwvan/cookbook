@@ -29,7 +29,7 @@ dietary_restrictions:
   soy_free: true
 
 ingredients:
-  - name: cachaça
+  - name: cachaca
     quantity: 60
     unit: ml
   - name: lime
@@ -45,13 +45,13 @@ ingredients:
 
 ## Description
 
-Brazil's national cocktail of cachaça muddled with fresh lime and sugar.
+Brazil's national cocktail of cachaca muddled with fresh lime and sugar.
 
 ## Instructions
 
 1. Cut the lime into eight wedges and remove the white core.
 2. Muddle the lime with the sugar in the glass.
-3. Fill with crushed ice, pour in the cachaça and stir.
+3. Fill with crushed ice, pour in the cachaca and stir.
 
 ## Notes
 
@@ -59,5 +59,5 @@ Brazil's national cocktail of cachaça muddled with fresh lime and sugar.
 
 ## Variations
 
-- Use vodka instead of cachaça for a caipiroska.
+- Use vodka instead of cachaca for a caipiroska.
 - Muddle passion fruit or strawberries with the lime.

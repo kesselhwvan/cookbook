@@ -1,6 +1,6 @@
 ---
 id: recipe-0023
-title: piña colada
+title: pina colada
 chapter: drinks
 category: cocktails
 cuisine: puerto rican
@@ -44,7 +44,7 @@ ingredients:
     quantity: adjust to taste
 ---
 
-# Piña Colada
+# Pina Colada
 
 ## Description
 
