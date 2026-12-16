@@ -1,8 +1,8 @@
 ---
 id: recipe-9002
 title: tomato soup
-category: lunch
-chapter: lunch
+category: soup
+chapter: soup
 cuisine: dutch
 created: 2026-12-16
 modified: 2026-12-16

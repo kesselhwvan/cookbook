@@ -4,6 +4,8 @@
 //! coloured bar followed by its recipes, one recipe per page. genpdf handles
 //! line wrapping and page breaks; a custom page decorator draws everything
 //! that is not flowing text (front page, bars, running headers, page numbers).
+//! The front-page illustration (assets/front.png) is made by
+//! tools/front_illustration.py and compiled into the binary.
 //! Coloured areas are a one-pixel image stretched to size: genpdf cannot fill
 //! shapes, and an image gives one solid colour without stripes.
 //!
@@ -94,6 +96,7 @@ struct Chrome {
     state: Shared,
     chapters: Vec<(usize, String, (u8, u8, u8))>,
     edition: String,
+    illustration: image::DynamicImage,
 }
 
 impl Chrome {
@@ -121,17 +124,15 @@ impl genpdf::PageDecorator for Chrome {
 
         match state.kind {
             PageKind::Front => {
-                let width = PAGE_WIDTH / book::PALETTE.len() as f64;
-                for (i, color) in book::PALETTE.iter().enumerate() {
-                    // Slight overlap so no hairline gaps show between stripes.
-                    fill(&area, i as f64 * width, 0.0, width + 0.2, PAGE_HEIGHT, *color);
-                }
                 let title = base.bold().with_font_size(40);
                 let author = base.with_font_size(18);
-                let edition = base.with_font_size(11).with_color(style::Color::Rgb(60, 60, 60));
-                self.centered(ctx, &area, 105.0, title, book::TITLE);
-                self.centered(ctx, &area, 128.0, author, book::AUTHOR);
-                self.centered(ctx, &area, 160.0, edition, &self.edition);
+                let edition = base.with_font_size(11).with_color(GREY);
+                self.centered(ctx, &area, 45.0, title, book::TITLE);
+                self.centered(ctx, &area, 68.0, author, book::AUTHOR);
+                // Illustration: 1700 x 1200 px at 254 dpi is 170 x 120 mm.
+                let x = (PAGE_WIDTH - 170.0) / 2.0;
+                area.add_image(&self.illustration, Position::new(x, 210.0), Scale::new(1, 1), Rotation::from_degrees(0.0), Some(254.0));
+                self.centered(ctx, &area, 245.0, edition, &self.edition);
                 area.add_margins(MARGIN);
             }
             PageKind::Contents => area.add_margins(MARGIN),
@@ -208,6 +209,7 @@ fn document(b: &Book, pages: &[Option<usize>]) -> Result<(genpdf::Document, Shar
             .map(|c| (c.number, c.title.clone(), c.color))
             .collect(),
         edition: b.edition.clone(),
+        illustration: image::load_from_memory(include_bytes!("../assets/front.png"))?,
     });
 
     // Front page is drawn by the decorator; move on to the contents.

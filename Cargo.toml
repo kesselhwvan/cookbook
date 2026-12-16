@@ -7,7 +7,12 @@ edition = "2024"
 anyhow = "1.0.105"
 clap = { version = "4.6.10", features = ["derive"] }
 genpdf = { version = "0.2", features = ["images"] }
-image = { version = "0.23", default-features = false }
+image = { version = "0.23", default-features = false, features = ["png"] }
 pulldown-cmark = "0.13"
 serde = { version = "1", features = ["derive"] }
 serde_yaml = "0.9"
+
+# printpdf compresses images only without debug assertions; keep the PDF
+# small in debug builds too.
+[profile.dev.package.printpdf]
+debug-assertions = false
