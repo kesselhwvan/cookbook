@@ -122,13 +122,13 @@ pub fn build(recipes: &[Recipe]) -> Book {
 
 /// Orders a chapter's recipes into groups: recipes without a category of
 /// their own first, then one group per category in alphabetical order.
-/// Within a group, recipes keep their id order.
+/// Within a group, recipes are in alphabetical order of title.
 fn group<'a>(recipes: impl Iterator<Item = &'a Recipe>) -> (Vec<Doc>, Vec<Group>) {
     let mut recipes: Vec<(Option<&str>, &Recipe)> = recipes
         .map(|r| (r.category.as_deref().filter(|c| *c != r.chapter), r))
         .collect();
-    // None sorts before Some; the sort is stable, so id order is kept.
-    recipes.sort_by_key(|(category, _)| *category);
+    // None sorts before Some, so ungrouped recipes come first.
+    recipes.sort_by_cached_key(|(category, r)| (*category, sort_key(&r.title)));
 
     let mut groups: Vec<Group> = Vec::new();
     for (i, (category, _)) in recipes.iter().enumerate() {
@@ -140,6 +140,26 @@ fn group<'a>(recipes: impl Iterator<Item = &'a Recipe>) -> (Vec<Doc>, Vec<Group>
     }
     let docs = recipes.into_iter().map(|(_, r)| format::to_doc(r)).collect();
     (docs, groups)
+}
+
+/// Title for alphabetical sorting: lower case, with accents dropped so that
+/// "Piña colada" sorts before "Pisco sour".
+fn sort_key(title: &str) -> String {
+    title
+        .to_lowercase()
+        .chars()
+        .map(|c| match c {
+            'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' => 'a',
+            'ç' => 'c',
+            'è' | 'é' | 'ê' | 'ë' => 'e',
+            'ì' | 'í' | 'î' | 'ï' => 'i',
+            'ñ' => 'n',
+            'ò' | 'ó' | 'ô' | 'õ' | 'ö' | 'ø' => 'o',
+            'ù' | 'ú' | 'û' | 'ü' => 'u',
+            'ý' | 'ÿ' => 'y',
+            c => c,
+        })
+        .collect()
 }
 
 /// Current month and year (UTC), e.g. "December 2026".
