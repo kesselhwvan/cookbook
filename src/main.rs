@@ -41,20 +41,6 @@ fn main() -> Result<()> {
     match cli.command {
         Command::List => commands::list_recipes(&cli.recipes),
         Command::Show { name } => commands::show_recipe(&cli.recipes, &name),
-        Command::Pdf { output } => {
-            // 1. Source layer: read and parse every .md file.
-            let recipes = source::load_dir(&cli.recipes)?;
-            // 2. Conversion layer: format each recipe and group them into chapters.
-            let book = book::build(&recipes);
-            // 3. Output layer: render the book to a PDF.
-            pdf::render(&book, &output)?;
-            println!(
-                "Wrote {} recipe(s) in {} chapter(s) to {}",
-                recipes.len(),
-                book.chapters.len(),
-                output.display()
-            );
-            Ok(())
-        }
+        Command::Pdf { output } => commands::export_pdf(&cli.recipes, &output),
     }
 }
