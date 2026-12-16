@@ -1,0 +1,188 @@
+//! Source layer: reads Markdown files and parses them into `Recipe` values.
+//! The YAML front matter becomes typed fields; the Markdown body becomes
+//! sections split on `##` headings.
+
+use anyhow::{Context, Result, bail};
+use pulldown_cmark::{Event, HeadingLevel, Parser, Tag, TagEnd};
+use serde::Deserialize;
+use std::path::Path;
+
+#[derive(Debug, Deserialize)]
+pub struct Recipe {
+    pub id: String,
+    pub title: String,
+    pub author: Option<String>,
+    pub category: Option<String>,
+    pub cuisine: Option<String>,
+    // Read but not printed yet.
+    #[allow(dead_code)]
+    pub created: Option<String>,
+    #[allow(dead_code)]
+    pub modified: Option<String>,
+    #[allow(dead_code)]
+    pub image: Option<String>,
+    #[serde(default)]
+    pub equipment: Vec<String>,
+    pub time: Option<Time>,
+    #[serde(rename = "yield")]
+    pub yields: Option<Yield>,
+    #[serde(default)]
+    pub dietary_restrictions: Dietary,
+    #[serde(default)]
+    pub ingredients: Vec<Ingredient>,
+    /// Filled from the Markdown body, not the front matter.
+    #[serde(skip)]
+    pub sections: Vec<Section>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct Time {
+    pub value: f64,
+    pub unit: String,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct Yield {
+    pub servings: Option<u32>,
+    pub quantity: Option<f64>,
+    pub unit: Option<String>,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct Dietary {
+    pub gluten_free: bool,
+    pub lactose_free: bool,
+    pub dairy_free: bool,
+    pub egg_free: bool,
+    pub nut_free: bool,
+    pub peanut_free: bool,
+    pub soy_free: bool,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct Ingredient {
+    pub name: String,
+    pub quantity: Option<Quantity>,
+    pub unit: Option<String>,
+    #[serde(default)]
+    pub optional: bool,
+}
+
+/// `quantity: 150` or `quantity: adjust to taste`.
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+pub enum Quantity {
+    Number(f64),
+    Text(String),
+}
+
+#[derive(Debug)]
+pub struct Section {
+    pub heading: String,
+    pub blocks: Vec<Block>,
+}
+
+#[derive(Debug, Clone)]
+pub enum Block {
+    Paragraph(String),
+    Numbered(Vec<String>),
+    Bullets(Vec<String>),
+}
+
+/// Loads every `.md` file in `dir`, sorted by recipe id.
+pub fn load_dir(dir: &Path) -> Result<Vec<Recipe>> {
+    let mut recipes = Vec::new();
+    for entry in std::fs::read_dir(dir).with_context(|| format!("reading {}", dir.display()))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|e| e == "md") {
+            let recipe = load_file(&path).with_context(|| format!("in {}", path.display()))?;
+            recipes.push(recipe);
+        }
+    }
+    recipes.sort_by(|a, b| a.id.cmp(&b.id));
+    Ok(recipes)
+}
+
+pub fn load_file(path: &Path) -> Result<Recipe> {
+    let text = std::fs::read_to_string(path)?;
+    let (front, body) = split_front_matter(&text)?;
+    let mut recipe: Recipe = serde_yaml::from_str(front).context("invalid front matter")?;
+    recipe.sections = parse_body(body);
+    Ok(recipe)
+}
+
+/// Splits `---\n<yaml>\n---\n<markdown>` into its two parts.
+fn split_front_matter(text: &str) -> Result<(&str, &str)> {
+    let text = text.trim_start_matches('\u{feff}');
+    let Some(rest) = text.strip_prefix("---") else {
+        bail!("file does not start with '---' front matter");
+    };
+    let Some(end) = rest.find("\n---") else {
+        bail!("front matter has no closing '---'");
+    };
+    let front = &rest[..end];
+    let body = rest[end + 4..].trim_start_matches(['-', '\r', '\n']);
+    Ok((front, body))
+}
+
+/// Turns the Markdown body into sections. `#` headings are skipped because
+/// the title comes from the front matter. Inline styling is flattened.
+fn parse_body(body: &str) -> Vec<Section> {
+    let mut sections: Vec<Section> = Vec::new();
+    let mut text = String::new(); // text of the current paragraph or item
+    let mut items: Vec<String> = Vec::new();
+    let mut ordered = false;
+    let mut in_item = false;
+
+    let current = |sections: &mut Vec<Section>| -> usize {
+        if sections.is_empty() {
+            sections.push(Section { heading: String::new(), blocks: Vec::new() });
+        }
+        sections.len() - 1
+    };
+
+    for event in Parser::new(body) {
+        match event {
+            Event::Start(Tag::Heading { .. }) => {
+                text.clear();
+            }
+            Event::End(TagEnd::Heading(level)) => {
+                if level != HeadingLevel::H1 {
+                    sections.push(Section { heading: text.trim().to_string(), blocks: Vec::new() });
+                }
+                text.clear();
+            }
+            Event::Start(Tag::List(start)) => {
+                ordered = start.is_some();
+                items.clear();
+            }
+            Event::End(TagEnd::List(_)) => {
+                let i = current(&mut sections);
+                let list = std::mem::take(&mut items);
+                let block = if ordered { Block::Numbered(list) } else { Block::Bullets(list) };
+                sections[i].blocks.push(block);
+            }
+            Event::Start(Tag::Item) => {
+                in_item = true;
+                text.clear();
+            }
+            Event::End(TagEnd::Item) => {
+                items.push(text.trim().to_string());
+                in_item = false;
+                text.clear();
+            }
+            Event::Start(Tag::Paragraph) if !in_item => text.clear(),
+            Event::End(TagEnd::Paragraph) if !in_item => {
+                let i = current(&mut sections);
+                sections[i].blocks.push(Block::Paragraph(text.trim().to_string()));
+                text.clear();
+            }
+            Event::End(TagEnd::Paragraph) => text.push(' '), // loose list item
+            Event::Text(t) | Event::Code(t) => text.push_str(&t),
+            Event::SoftBreak | Event::HardBreak => text.push(' '),
+            _ => {}
+        }
+    }
+    sections
+}
