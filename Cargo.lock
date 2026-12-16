@@ -242,6 +242,7 @@ dependencies = [
  "clap",
  "genpdf",
  "image",
+ "lopdf",
  "pulldown-cmark",
  "serde",
  "serde_yaml",
