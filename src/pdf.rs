@@ -89,8 +89,6 @@ struct Link {
 enum Target {
     /// The main contents page.
     Contents,
-    /// A chapter's opening page.
-    Chapter(usize),
     /// A chapter's contents page, right after its opening page.
     ChapterContents(usize),
     /// Chapter index, recipe index.
@@ -315,15 +313,17 @@ fn contents(pdf: &mut genpdf::Document, b: &Book, pages: &[Option<usize>], state
             title: chapter.title.clone(),
             page: page.map(|p| p.to_string()).unwrap_or_default(),
             font_size: 14,
-            link: (state.clone(), Target::Chapter(i)),
-            right_column: false,
+            spacing: 1.8,
+            // Straight to the chapter's recipe list, past the opening page.
+            link: (state.clone(), Target::ChapterContents(i)),
         });
     }
     Ok(())
 }
 
-/// Contents of one chapter: its recipes in two columns, filled top to
-/// bottom, left column first.
+/// Contents of one chapter: its recipes in two columns. The left column
+/// fills to the bottom of the page first, then the right; a long list
+/// continues on the next page.
 fn chapter_contents(
     pdf: &mut genpdf::Document,
     i: usize,
@@ -333,29 +333,63 @@ fn chapter_contents(
 ) -> Result<()> {
     pdf.push(elements::Paragraph::new("Recipes").styled(style::Style::new().bold().with_font_size(18)));
     pdf.push(elements::Break::new(1.0));
-
-    let line = |j: usize, right_column: bool| ContentsLine {
-        label: String::new(),
-        title: chapter.docs[j].title.clone(),
-        page: pages[j].map(|p| p.to_string()).unwrap_or_default(),
-        font_size: 10,
-        link: (state.clone(), Target::Recipe(i, j)),
-        right_column,
-    };
-    let rows = chapter.docs.len().div_ceil(2);
-    let mut table = elements::TableLayout::new(vec![1, 1]);
-    for row in 0..rows {
-        let mut r = table.row();
-        r.push_element(line(row, false).padded(genpdf::Margins::trbl(0, 6, 0, 0)));
-        if row + rows < chapter.docs.len() {
-            r.push_element(line(row + rows, true).padded(genpdf::Margins::trbl(0, 0, 0, 6)));
-        } else {
-            r.push_element(elements::Paragraph::new(""));
-        }
-        r.push().map_err(|e| anyhow!("{e}"))?;
-    }
-    pdf.push(table);
+    let lines = (0..chapter.docs.len())
+        .map(|j| ContentsLine {
+            label: String::new(),
+            title: chapter.docs[j].title.clone(),
+            page: pages[j].map(|p| p.to_string()).unwrap_or_default(),
+            font_size: 10,
+            spacing: 1.35,
+            link: (state.clone(), Target::Recipe(i, j)),
+        })
+        .collect();
+    pdf.push(Columns { lines, next: 0 });
     Ok(())
+}
+
+/// Contents lines in two columns, filled column by column and page by page.
+struct Columns {
+    lines: Vec<ContentsLine>,
+    /// First line not yet drawn.
+    next: usize,
+}
+
+impl Element for Columns {
+    fn render(
+        &mut self,
+        ctx: &genpdf::Context,
+        area: render::Area<'_>,
+        base: style::Style,
+    ) -> Result<RenderResult, genpdf::error::Error> {
+        let Some(first) = self.lines.first() else {
+            return Ok(RenderResult::default());
+        };
+        let row = first.row_height(ctx, base);
+        let rows = (f64::from(area.size().height) / f64::from(row)).floor() as usize;
+        if rows == 0 {
+            return Ok(RenderResult { size: Size::new(0, 0), has_more: true });
+        }
+        let gap = Mm::from(12.0);
+        let width = (area.size().width - gap) / 2.0;
+
+        let mut used = 0;
+        for col in 0..2 {
+            for r in 0..rows {
+                let Some(line) = self.lines.get(self.next) else { break };
+                let left = (width + gap) * col as f64;
+                let mut cell = area.clone();
+                cell.add_offset(Position { x: left, y: row * r as f64 });
+                cell.set_width(width);
+                line.draw(ctx, cell, base, MARGIN + f64::from(left))?;
+                self.next += 1;
+                used = used.max(r + 1);
+            }
+        }
+        Ok(RenderResult {
+            size: Size::new(area.size().width, row * used as f64),
+            has_more: self.next < self.lines.len(),
+        })
+    }
 }
 
 /// "Chapter 1:  Breakfast . . . . . . . . 1", dots aligned across lines.
@@ -366,26 +400,28 @@ struct ContentsLine {
     title: String,
     page: String,
     font_size: u8,
+    /// Row height as a multiple of the line height.
+    spacing: f64,
     link: (Shared, Target),
-    /// In the right column the line ends at the right margin; otherwise it
-    /// starts at the left margin.
-    right_column: bool,
 }
 
-impl Element for ContentsLine {
-    fn render(
-        &mut self,
+impl ContentsLine {
+    fn row_height(&self, ctx: &genpdf::Context, base: style::Style) -> Mm {
+        base.with_font_size(self.font_size).line_height(&ctx.font_cache) * self.spacing
+    }
+
+    /// Draws the line at the top of `area`, which starts `x` mm from the
+    /// left edge of the page, and records its link.
+    fn draw(
+        &self,
         ctx: &genpdf::Context,
         area: render::Area<'_>,
         base: style::Style,
-    ) -> Result<RenderResult, genpdf::error::Error> {
+        x: f64,
+    ) -> Result<(), genpdf::error::Error> {
         let fonts = &ctx.font_cache;
         let text = base.with_font_size(self.font_size);
         let grey = text.with_color(GREY);
-        let height = text.line_height(fonts) * 1.8;
-        if area.size().height < height {
-            return Ok(RenderResult { size: Size::new(0, 0), has_more: true });
-        }
         let width = area.size().width;
 
         let title_x = if self.label.is_empty() {
@@ -401,21 +437,36 @@ impl Element for ContentsLine {
         // Dots on a fixed grid from the right edge, so they line up.
         let step = Mm::from(f64::from(self.font_size) * 0.18);
         let start = title_x + text.str_width(fonts, &self.title) + step;
-        let mut x = width - step * 4.0;
-        while x > start {
-            area.print_str(fonts, Position::new(x, Mm::from(0.0)), grey, ".")?;
-            x -= step;
+        // Stop short of the widest page number expected (three digits).
+        let mut dot = width - text.str_width(fonts, "000") - step;
+        while dot > start {
+            area.print_str(fonts, Position::new(dot, Mm::from(0.0)), grey, ".")?;
+            dot -= step;
         }
 
         // Remember where this line sits on the page, for the link.
         let mut state = self.link.0.borrow_mut();
-        let w = f64::from(width);
-        let x = if self.right_column { PAGE_WIDTH - MARGIN - w } else { MARGIN };
         let top = state.bottom - f64::from(area.size().height);
-        let rect = (x, top - 1.0, x + w, top + f64::from(text.line_height(fonts)) + 1.0);
+        let rect = (x, top - 1.0, x + f64::from(width), top + f64::from(text.line_height(fonts)) + 1.0);
         let page = state.page;
         state.links.push(Link { page, rect, target: self.link.1 });
+        Ok(())
+    }
+}
 
+impl Element for ContentsLine {
+    fn render(
+        &mut self,
+        ctx: &genpdf::Context,
+        area: render::Area<'_>,
+        base: style::Style,
+    ) -> Result<RenderResult, genpdf::error::Error> {
+        let height = self.row_height(ctx, base);
+        if area.size().height < height {
+            return Ok(RenderResult { size: Size::new(0, 0), has_more: true });
+        }
+        let width = area.size().width;
+        self.draw(ctx, area, base, MARGIN)?;
         Ok(RenderResult { size: Size::new(width, height), has_more: false })
     }
 }
@@ -495,7 +546,6 @@ fn add_links(pdf: &[u8], state: &State) -> Result<Vec<u8>> {
     for link in &state.links {
         let target = match link.target {
             Target::Contents => state.contents_page,
-            Target::Chapter(i) => state.chapter_pages[i],
             Target::ChapterContents(i) => state.chapter_pages[i].map(|p| p + 1),
             Target::Recipe(i, j) => state.recipe_pages[i][j],
         };
