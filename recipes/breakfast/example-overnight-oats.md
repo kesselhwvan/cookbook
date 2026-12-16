@@ -1,8 +1,8 @@
 ---
 id: recipe-9001
 title: overnight oats
-category: breakfast
 chapter: breakfast
+category: breakfast
 cuisine: swiss
 created: 2026-12-16
 modified: 2026-12-16

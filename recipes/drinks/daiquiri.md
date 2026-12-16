@@ -1,8 +1,8 @@
 ---
 id: recipe-0008
 title: daiquiri
-category: cocktail
 chapter: drinks
+category: cocktails
 cuisine: cuban
 created: 2026-12-16
 modified: 2026-12-16

@@ -11,9 +11,11 @@ use std::path::{Path, PathBuf};
 pub struct Recipe {
     pub id: String,
     pub title: String,
-    pub category: Option<String>,
-    /// Chapter slug, e.g. `dips`. Decides where the recipe goes in the book.
+    /// Chapter slug, e.g. `dinner`. Decides where the recipe goes in the book.
     pub chapter: String,
+    /// Group within the chapter, e.g. `pasta`. Missing or equal to the
+    /// chapter means the recipe is not grouped.
+    pub category: Option<String>,
     pub cuisine: Option<String>,
     // Read but not printed yet.
     #[allow(dead_code)]
@@ -148,6 +150,7 @@ pub fn load_file(path: &Path) -> Result<Recipe> {
     let (front, body) = split_front_matter(&text)?;
     let mut recipe: Recipe = serde_yaml::from_str(front).context("invalid front matter")?;
     recipe.chapter = recipe.chapter.trim().to_lowercase();
+    recipe.category = recipe.category.map(|c| c.trim().to_lowercase()).filter(|c| !c.is_empty());
     if recipe.chapter.is_empty() {
         bail!("'chapter' in the front matter is empty");
     }

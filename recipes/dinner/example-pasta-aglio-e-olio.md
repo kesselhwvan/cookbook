@@ -1,8 +1,8 @@
 ---
 id: recipe-9003
 title: pasta aglio e olio
-category: dinner
 chapter: dinner
+category: pasta
 cuisine: italian
 created: 2026-12-16
 modified: 2026-12-16

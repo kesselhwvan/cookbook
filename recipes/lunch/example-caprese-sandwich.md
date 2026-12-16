@@ -1,8 +1,8 @@
 ---
 id: recipe-9006
 title: caprese sandwich
-category: sandwich
 chapter: lunch
+category: sandwiches
 cuisine: italian
 created: 2026-12-16
 modified: 2026-12-16

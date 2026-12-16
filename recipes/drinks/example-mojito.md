@@ -1,8 +1,8 @@
 ---
 id: recipe-9007
 title: mojito
-category: cocktail
 chapter: drinks
+category: cocktails
 cuisine: cuban
 created: 2026-12-16
 modified: 2026-12-16

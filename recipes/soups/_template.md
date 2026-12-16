@@ -1,8 +1,8 @@
 ---
 id: recipe-XXXX
 title: recipe name
-category: category
 chapter: soups
+category: soups  # same as chapter: no heading; otherwise e.g. pasta
 cuisine: cuisine
 created: YYYY-MM-DD
 modified: YYYY-MM-DD

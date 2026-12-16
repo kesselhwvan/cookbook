@@ -1,8 +1,8 @@
 ---
 id: recipe-0002
 title: whipped feta
-category: dip
-chapter: dips
+chapter: sauces-dressings-dips
+category: dips
 cuisine: mediterranean
 created: 2026-12-16
 modified: 2026-12-16

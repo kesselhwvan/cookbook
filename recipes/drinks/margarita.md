@@ -1,8 +1,8 @@
 ---
 id: recipe-0004
 title: margarita
-category: cocktail
 chapter: drinks
+category: cocktails
 cuisine: mexican
 created: 2026-12-16
 modified: 2026-12-16

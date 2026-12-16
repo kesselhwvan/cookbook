@@ -1,8 +1,8 @@
 ---
 id: recipe-0007
 title: espresso martini
-category: cocktail
 chapter: drinks
+category: cocktails
 cuisine: british
 created: 2026-12-16
 modified: 2026-12-16
