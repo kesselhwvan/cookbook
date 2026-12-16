@@ -36,8 +36,8 @@ pub const PALETTE: &[(u8, u8, u8)] = &[
     (208, 178, 144), // brown
 ];
 
-/// Front page colours: an orange bar above the title and the Dutch flag
-/// (red, white, blue) below the date.
+/// Front page colours: an orange bar over the Dutch flag (red, white, blue),
+/// above the title.
 pub const FRONT_ORANGE: (u8, u8, u8) = (255, 124, 0);
 pub const FLAG: [(u8, u8, u8); 3] = [(174, 28, 40), (255, 255, 255), (33, 70, 139)];
 
