@@ -69,5 +69,5 @@ Peru's national cocktail: pisco shaken with lime, sugar and egg white under a th
 
 ## Variations
 
-- Use passion fruit juice instead of half the lime juice for a maracuyá sour.
+- Use passion fruit juice instead of half the lime juice for a maracuya sour.
 - Use aquafaba instead of egg white for a vegan version.

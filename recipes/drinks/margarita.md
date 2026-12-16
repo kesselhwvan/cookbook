@@ -65,4 +65,4 @@ Tequila shaken with triple sec and fresh lime, served in a salt-rimmed glass.
 ## Variations
 
 - Serve on the rocks in an old fashioned glass.
-- Muddle a slice of jalapeño in the shaker for a spicy margarita.
+- Muddle a slice of jalapeno in the shaker for a spicy margarita.

@@ -35,7 +35,7 @@ ingredients:
   - name: rhum agricole
     quantity: 30
     unit: ml
-  - name: orange curaçao
+  - name: orange curacao
     quantity: 15
     unit: ml
   - name: orgeat syrup

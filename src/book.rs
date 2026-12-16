@@ -143,7 +143,7 @@ fn group<'a>(recipes: impl Iterator<Item = &'a Recipe>) -> (Vec<Doc>, Vec<Group>
 }
 
 /// Title for alphabetical sorting: lower case, with accents dropped so that
-/// "Piña colada" sorts before "Pisco sour".
+/// an accented title still sorts as if written without accents.
 fn sort_key(title: &str) -> String {
     title
         .to_lowercase()
