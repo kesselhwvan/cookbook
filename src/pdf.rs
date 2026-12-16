@@ -362,6 +362,8 @@ fn chapter_contents(
 }
 
 const COLUMN_FONT_SIZE: u8 = 10;
+/// Space above a category heading, as a share of a row.
+const HEADING_SPACE: f64 = 0.4;
 
 enum Entry {
     /// Category heading; not a link.
@@ -384,56 +386,57 @@ impl Element for Columns {
         base: style::Style,
     ) -> Result<RenderResult, genpdf::error::Error> {
         let row = base.with_font_size(COLUMN_FONT_SIZE).line_height(&ctx.font_cache) * 1.35;
-        let rows = (f64::from(area.size().height) / f64::from(row)).floor() as usize;
-        if rows < 2 {
+        // Positions are counted in rows; a column holds `rows` of them.
+        let rows = f64::from(area.size().height) / f64::from(row);
+        if rows < 2.0 {
             return Ok(RenderResult { size: Size::new(0, 0), has_more: true });
         }
         let gap = Mm::from(12.0);
         let width = (area.size().width - gap) / 2.0;
-        let cell = |col: usize, r: usize| {
+        let cell = |col: usize, y: f64| {
             let left = (width + gap) * col as f64;
             let mut cell = area.clone();
-            cell.add_offset(Position { x: left, y: row * r as f64 });
+            cell.add_offset(Position { x: left, y: row * y });
             cell.set_width(width);
             (cell, MARGIN + f64::from(left))
         };
 
-        let (mut col, mut r, mut used) = (0, 0, 0);
+        let (mut col, mut y, mut used) = (0, 0.0, 0.0_f64);
         while let Some(entry) = self.entries.get(self.next) {
             match entry {
                 Entry::Heading(text) => {
-                    // A blank row above, unless at the top of a column, and
+                    // A little space above, unless at the top of a column, and
                     // never a heading alone at the bottom of a column.
-                    let above = usize::from(r > 0);
-                    if r + above + 2 > rows {
-                        (col, r) = (col + 1, 0);
+                    let above = if y > 0.0 { HEADING_SPACE } else { 0.0 };
+                    if y + above + 2.0 > rows {
+                        (col, y) = (col + 1, 0.0);
                     } else {
-                        r += above;
+                        y += above;
                     }
                     if col == 2 {
                         break;
                     }
-                    let (cell, _) = cell(col, r);
+                    let (cell, _) = cell(col, y);
                     let style = base.with_font_size(COLUMN_FONT_SIZE).bold();
                     cell.print_str(&ctx.font_cache, Position::default(), style, text)?;
                 }
                 Entry::Line(line) => {
-                    if r == rows {
-                        (col, r) = (col + 1, 0);
+                    if y + 1.0 > rows {
+                        (col, y) = (col + 1, 0.0);
                     }
                     if col == 2 {
                         break;
                     }
-                    let (cell, x) = cell(col, r);
+                    let (cell, x) = cell(col, y);
                     line.draw(ctx, cell, base, x)?;
                 }
             }
-            r += 1;
-            used = used.max(r);
+            y += 1.0;
+            used = used.max(y);
             self.next += 1;
         }
         Ok(RenderResult {
-            size: Size::new(area.size().width, row * used as f64),
+            size: Size::new(area.size().width, row * used),
             has_more: self.next < self.entries.len(),
         })
     }

@@ -42,7 +42,7 @@ const CHAPTER_COLORS: &[(&str, usize)] = &[
 
 /// Chapter titles that cannot be made from the slug. Others are the slug
 /// with a capital first letter and spaces for dashes.
-const CHAPTER_TITLES: &[(&str, &str)] = &[("sauces-dressings-dips", "Sauces, Dressings & Dips")];
+const CHAPTER_TITLES: &[(&str, &str)] = &[("sauces-dressings-dips", "Sauces, Dressings and Dips")];
 
 pub struct Chapter {
     pub number: usize,
