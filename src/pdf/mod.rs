@@ -14,11 +14,13 @@
 //!
 //! Submodules: `pages` (page kinds and the decorator that draws headers, bars
 //! and page numbers), `contents` (main and chapter contents pages) and
-//! `links` (clickable links added to the finished PDF).
+//! `links` (clickable links added to the finished PDF) and `windmill` (the
+//! front page illustration, also added to the finished PDF).
 
 mod contents;
 mod links;
 mod pages;
+mod windmill;
 
 use crate::book::{self, Book};
 use crate::format::Doc;
@@ -170,7 +172,11 @@ pub fn render(b: &Book, output: &Path) -> Result<()> {
     let (pdf, state) = document(b, &pages)?;
     let mut bytes = Vec::new();
     pdf.render(&mut bytes).map_err(|e| anyhow!("rendering PDF: {e}"))?;
-    let bytes = links::add(&bytes, &state.borrow())?;
-    std::fs::write(output, bytes)?;
+    // genpdf cannot draw curves or links: add both to the finished PDF.
+    let mut doc = lopdf::Document::load_mem(&bytes)?;
+    windmill::add(&mut doc)?;
+    links::add(&mut doc, &state.borrow())?;
+    doc.version = "1.4".into();
+    doc.save(output)?;
     Ok(())
 }
