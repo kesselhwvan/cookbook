@@ -11,10 +11,10 @@ use std::path::Path;
 fn font_family() -> Result<fonts::FontFamily<fonts::FontData>> {
     let load = |bytes: &[u8]| fonts::FontData::new(bytes.to_vec(), None).map_err(|e| anyhow!("{e}"));
     Ok(fonts::FontFamily {
-        regular: load(include_bytes!("../fonts/LiberationSans-Regular.ttf"))?,
-        bold: load(include_bytes!("../fonts/LiberationSans-Bold.ttf"))?,
-        italic: load(include_bytes!("../fonts/LiberationSans-Italic.ttf"))?,
-        bold_italic: load(include_bytes!("../fonts/LiberationSans-BoldItalic.ttf"))?,
+        regular: load(include_bytes!("../fonts/Inter-Regular.ttf"))?,
+        bold: load(include_bytes!("../fonts/Inter-Bold.ttf"))?,
+        italic: load(include_bytes!("../fonts/Inter-Italic.ttf"))?,
+        bold_italic: load(include_bytes!("../fonts/Inter-BoldItalic.ttf"))?,
     })
 }
 
