@@ -7,9 +7,20 @@ use crate::source::Recipe;
 pub const TITLE: &str = "Cookbook";
 pub const AUTHOR: &str = "Hugo van Kessel";
 
-/// These chapters always come first, in this order. All other chapters
-/// follow in alphabetical order.
-const FIRST: &[&str] = &["breakfast", "lunch", "dinner"];
+/// Chapter order. Chapters not listed here go before `basics` (which stays
+/// last), in alphabetical order.
+const ORDER: &[&str] = &[
+    "breakfast",
+    "lunch",
+    "dinner",
+    "salads",
+    "soups",
+    "desserts",
+    "baking",
+    "drinks",
+    "sauces-dressings-dips",
+];
+const LAST: &str = "basics";
 
 /// Light colours for the chapter bars.
 pub const PALETTE: &[(u8, u8, u8)] = &[
@@ -68,7 +79,14 @@ pub struct Book {
 
 pub fn build(recipes: &[Recipe]) -> Book {
     let mut slugs: Vec<&str> = recipes.iter().map(|r| r.chapter.as_str()).collect();
-    slugs.sort_by_key(|s| (FIRST.iter().position(|f| f == s).unwrap_or(FIRST.len()), *s));
+    slugs.sort_by_key(|s| {
+        let rank = match ORDER.iter().position(|o| o == s) {
+            Some(i) => i,
+            None if *s == LAST => ORDER.len() + 1,
+            None => ORDER.len(),
+        };
+        (rank, *s)
+    });
     slugs.dedup();
 
     // Fixed colours first, then free palette colours for new chapters.
