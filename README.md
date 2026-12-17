@@ -1,6 +1,10 @@
 # Cookbook
 
+## Download
+
 **[Download the latest cookbook (PDF)](https://github.com/kesselhwvan/cookbook/releases/latest/download/cookbook.pdf)**
+
+This link always gives the newest version.
 
 ## How to use
 
