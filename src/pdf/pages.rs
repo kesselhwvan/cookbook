@@ -137,7 +137,7 @@ impl genpdf::PageDecorator for Chrome {
                 self.centered(ctx, &area, 75.0, title, book::TITLE);
                 self.centered(ctx, &area, 98.0, author, book::AUTHOR);
                 self.centered(ctx, &area, 130.0, edition, &self.edition);
-                // The windmill behind the page is drawn in windmill.rs.
+                // The sun and birds behind the text are drawn in sky.rs.
                 area.add_margins(MARGIN);
             }
             PageKind::Contents => {
