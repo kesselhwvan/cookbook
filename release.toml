@@ -1,0 +1,8 @@
+# cargo-release settings. Release the current version with
+#   cargo release --execute
+# or bump it first with `cargo release patch|minor|major --execute`.
+# This commits the version change, tags it vX.Y.Z and pushes both;
+# the tag starts .github/workflows/release.yml, which publishes the PDF.
+allow-branch = ["main"]
+pre-release-commit-message = "Release {{version}}"
+tag-message = "Cookbook {{version}}"

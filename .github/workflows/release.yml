@@ -1,0 +1,41 @@
+# Builds the cookbook PDF and publishes it as a GitHub release whenever a
+# version tag (v1.2.3) is pushed, e.g. by `cargo release --execute`.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that the tag matches the version in Cargo.toml
+        run: |
+          version=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match Cargo.toml version ${version}"
+            exit 1
+          fi
+          echo "VERSION=${version}" >> "$GITHUB_ENV"
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build the PDF
+        run: cargo run --release -- pdf -o cookbook.pdf
+
+      # Release notes list the pull requests merged since the previous release.
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" cookbook.pdf \
+            --title "Cookbook ${VERSION}" \
+            --generate-notes \
+            --verify-tag
