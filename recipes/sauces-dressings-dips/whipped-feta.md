@@ -1,63 +1,31 @@
 ---
-title: whipped feta
-chapter: sauces-dressings-dips
-category: dips
-cuisine: mediterranean
-created: 2026-12-16
-modified: 2026-12-16
+name: whipped feta
+author: Hugo van Kessel
+recipeCategory: dips
+recipeCuisine: mediterranean
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - food processor
 
-time:
-  value: 10
-  unit: minutes
+totalTime: PT10M
+recipeYield: 6 servings
 
-yield:
-  servings: 6
+suitableForDiet:
+  - GlutenFreeDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: false
-  dairy_free: false
-  egg_free: true
-  nut_free: false
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: feta
-    quantity: 225
-    unit: g
-  - name: greek yoghurt
-    quantity: 180
-    unit: g
-  - name: lemon zest
-    quantity: 1
-  - name: olive oil
-    quantity: 2
-    unit: tbsp
-  - name: aleppo pepper
-    quantity: 1
-    unit: tsp
-    optional: true
-  - name: mint
-    quantity: 2
-    unit: tbsp
-    optional: true
-  - name: parsley
-    quantity: 2
-    unit: tbsp
-    optional: true
-  - name: toasted pine nuts
-    quantity: 2
-    unit: tbsp
-    optional: true
-  - name: crushed pistachios
-    quantity: 1
-    unit: tbsp
-    optional: true
+recipeIngredient:
+  - 225 g feta
+  - 180 g greek yoghurt
+  - 1 lemon zest
+  - 2 tbsp olive oil
+  - 1 tsp aleppo pepper (optional)
+  - 2 tbsp mint (optional)
+  - 2 tbsp parsley (optional)
+  - 2 tbsp toasted pine nuts (optional)
+  - 1 tbsp crushed pistachios (optional)
 ---
 
 # Whipped Feta

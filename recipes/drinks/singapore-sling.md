@@ -1,62 +1,35 @@
 ---
-title: singapore sling
-chapter: drinks
-category: cocktails
-cuisine: singaporean
-created: 2026-12-17
-modified: 2026-12-17
+name: singapore sling
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: singaporean
+dateCreated: 2026-12-17
+dateModified: 2026-12-17
 image:
 
-equipment:
+tool:
   - cocktail shaker
   - strainer
   - highball glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: gin
-    quantity: 30
-    unit: ml
-  - name: cherry liqueur
-    quantity: 15
-    unit: ml
-  - name: orange liqueur (Cointreau)
-    quantity: 7.5
-    unit: ml
-  - name: Benedictine
-    quantity: 7.5
-    unit: ml
-  - name: pineapple juice
-    quantity: 120
-    unit: ml
-  - name: lime juice
-    quantity: 15
-    unit: ml
-  - name: grenadine
-    quantity: 10
-    unit: ml
-  - name: Angostura bitters
-    quantity: 1
-    unit: dash
-  - name: pineapple slice
-    quantity: 1
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 30 ml gin
+  - 15 ml cherry liqueur
+  - 7.5 ml orange liqueur (Cointreau)
+  - 7.5 ml Benedictine
+  - 120 ml pineapple juice
+  - 15 ml lime juice
+  - 10 ml grenadine
+  - 1 dash Angostura bitters
+  - 1 pineapple slice
+  - Ice (adjust to taste)
 ---
 
 # Singapore sling

@@ -1,39 +1,26 @@
 ---
-title: bellini
-chapter: drinks
-category: cocktails
-cuisine: italian
-created: 2026-12-17
-modified: 2026-12-17
+name: bellini
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: italian
+dateCreated: 2026-12-17
+dateModified: 2026-12-17
 image:
 
-equipment:
+tool:
   - champagne flute
   - blender
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: white peach puree
-    quantity: 50
-    unit: ml
-  - name: chilled prosecco
-    quantity: 100
-    unit: ml
+recipeIngredient:
+  - 50 ml white peach puree
+  - 100 ml chilled prosecco
 ---
 
 # Bellini

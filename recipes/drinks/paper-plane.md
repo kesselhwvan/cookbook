@@ -1,48 +1,30 @@
 ---
-title: paper plane
-chapter: drinks
-category: cocktails
-cuisine: american
-created: 2026-12-17
-modified: 2026-12-17
+name: paper plane
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: american
+dateCreated: 2026-12-17
+dateModified: 2026-12-17
 image:
 
-equipment:
+tool:
   - cocktail shaker
   - strainer
   - coupe glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: bourbon
-    quantity: 25
-    unit: ml
-  - name: Aperol
-    quantity: 25
-    unit: ml
-  - name: Amaro Nonino
-    quantity: 25
-    unit: ml
-  - name: lemon juice
-    quantity: 25
-    unit: ml
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 25 ml bourbon
+  - 25 ml Aperol
+  - 25 ml Amaro Nonino
+  - 25 ml lemon juice
+  - Ice (adjust to taste)
 ---
 
 # Paper plane

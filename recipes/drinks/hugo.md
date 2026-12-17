@@ -1,48 +1,30 @@
 ---
-title: hugo
-chapter: drinks
-category: cocktails
-cuisine: italian
-created: 2026-12-17
-modified: 2026-12-17
+name: hugo
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: italian
+dateCreated: 2026-12-17
+dateModified: 2026-12-17
 image:
 
-equipment:
+tool:
   - wine glass
   - bar spoon
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: elderflower syrup
-    quantity: 20
-    unit: ml
-  - name: chilled prosecco
-    quantity: 100
-    unit: ml
-  - name: soda water
-    quantity: 30
-    unit: ml
-  - name: mint sprigs
-    quantity: 2
-  - name: lime slice
-    quantity: 1
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 20 ml elderflower syrup
+  - 100 ml chilled prosecco
+  - 30 ml soda water
+  - 2 mint sprigs
+  - 1 lime slice
+  - Ice (adjust to taste)
 ---
 
 # Hugo

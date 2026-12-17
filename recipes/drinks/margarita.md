@@ -1,47 +1,30 @@
 ---
-title: margarita
-chapter: drinks
-category: cocktails
-cuisine: mexican
-created: 2026-12-16
-modified: 2026-12-16
+name: margarita
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: mexican
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - cocktail shaker
   - strainer
   - coupe glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: tequila blanco
-    quantity: 50
-    unit: ml
-  - name: triple sec
-    quantity: 20
-    unit: ml
-  - name: lime juice
-    quantity: 15
-    unit: ml
-  - name: salt
-    quantity: for the rim
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 50 ml tequila blanco
+  - 20 ml triple sec
+  - 15 ml lime juice
+  - Salt (for the rim)
+  - Ice (adjust to taste)
 ---
 
 # Margarita

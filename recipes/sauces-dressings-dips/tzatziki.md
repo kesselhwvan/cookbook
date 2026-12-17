@@ -1,60 +1,32 @@
 ---
-title: tzatziki
-chapter: sauces-dressings-dips
-category: dips
-cuisine: greek
-created: 2026-12-16
-modified: 2026-12-16
+name: tzatziki
+author: Hugo van Kessel
+recipeCategory: dips
+recipeCuisine: greek
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - grater
   - bowl
 
-time:
-  value: 10
-  unit: minutes
+totalTime: PT10M
+recipeYield: 4 servings (250 ml)
 
-yield:
-  servings: 4
-  quantity: 250
-  unit: ml
+suitableForDiet:
+  - GlutenFreeDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: false
-  dairy_free: false
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: cucumber
-    quantity: 0.5
-  - name: garlic
-    quantity: 1
-    unit: clove
-  - name: greek yoghurt
-    quantity: 150
-    unit: g
-  - name: dill
-    quantity: 1
-    unit: tbsp
-    optional: true
-  - name: parsley
-    quantity: 1
-    unit: tbsp
-    optional: true
-  - name: olive oil
-    quantity: 1
-    unit: tbsp
-  - name: lemon
-    quantity: 1
-  - name: salt
-    quantity: adjust to taste
-  - name: black pepper
-    quantity: adjust to taste
+recipeIngredient:
+  - 1/2 cucumber
+  - 1 clove garlic
+  - 150 g greek yoghurt
+  - 1 tbsp dill (optional)
+  - 1 tbsp parsley (optional)
+  - 1 tbsp olive oil
+  - 1 lemon
+  - Salt (adjust to taste)
+  - Black pepper (adjust to taste)
 ---
 
 # Tzatziki

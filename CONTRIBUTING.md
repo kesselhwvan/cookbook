@@ -6,8 +6,8 @@ This is a personal cookbook, but suggestions are welcome. Open an issue to sugge
 
 1. Copy `recipes/template/template.md` into the folder of the chapter where the recipe belongs, for example `recipes/soups/`.
 2. Name the file after the recipe, in lowercase with hyphens, for example `red-lentil-soup.md`. Every file name must be unique across all chapters.
-3. Fill in the fields at the top and the sections below them. Remove the fields and lines you don't need.
-4. Set `chapter:` to the name of the chapter folder. Set `category:` to the same name, or to a subheading within the chapter, such as `pasta` in the dinner chapter.
+3. Fill in the fields at the top and the sections below them. Remove the fields and lines you don't need. The field names follow [schema.org/Recipe](https://schema.org/Recipe), and the template explains each one.
+4. Set `recipeCategory:` to the name of the chapter folder, or to a subheading within the chapter, such as `pasta` in the dinner chapter. The folder itself decides the chapter.
 5. Write in English and leave out special characters such as accents (`pina colada`, not `piña colada`).
 6. Build the book locally and check that the recipe looks right (see [Building the book locally](#building-the-book-locally)).
 7. Open a pull request.
@@ -37,6 +37,7 @@ cargo run -- pdf -o ~/Desktop/cookbook.pdf  # build the PDF somewhere else
 cargo run -- list                           # list all recipes
 cargo run -- show red-lentil-soup           # show one recipe, by file name
 cargo run -- -r my-test-recipes pdf         # use another recipe folder
+cargo run -- jsonld                         # write one schema.org JSON-LD file per recipe to jsonld/
 ```
 
 The first build takes a while; later builds are fast.
@@ -64,15 +65,16 @@ cargo release minor  # 0.1.0 -> 0.2.0, new recipes or features
 cargo release major  # 0.1.0 -> 1.0.0, big changes
 ```
 
-Each release commits and tags the new version. A GitHub workflow then builds the PDF and publishes it as a release with generated release notes.
+Each release commits and tags the new version. A GitHub workflow then builds the PDF and the JSON-LD files and publishes them as a release with generated release notes.
 
 ### Project layout
 
 - `recipes/`: one folder per chapter with the Markdown recipes. `recipes/template/` holds the template and is left out of the book.
 - `src/main.rs`: the command-line interface.
-- `src/commands.rs`: the `list`, `show` and `pdf` commands.
+- `src/commands.rs`: the `list`, `show`, `pdf` and `jsonld` commands.
 - `src/source.rs`: reads and parses the recipe files.
 - `src/format.rs`: turns a recipe into formatted text.
+- `src/jsonld.rs`: turns a recipe into schema.org JSON-LD.
 - `src/book.rs`: groups the recipes into chapters, in a fixed chapter order.
 - `src/pdf/`: renders the PDF, including the front page, tables of contents, links and file size reduction.
 - `fonts/`: the Inter font, under the SIL Open Font License.

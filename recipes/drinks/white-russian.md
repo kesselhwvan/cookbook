@@ -1,44 +1,27 @@
 ---
-title: White Russian
-chapter: drinks
-category: cocktails
-cuisine: american
-created: 2026-12-17
-modified: 2026-12-17
+name: White Russian
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: american
+dateCreated: 2026-12-17
+dateModified: 2026-12-17
 image:
 
-equipment:
+tool:
   - old fashioned glass
   - bar spoon
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: false
-  dairy_free: false
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: vodka
-    quantity: 50
-    unit: ml
-  - name: coffee liqueur
-    quantity: 20
-    unit: ml
-  - name: cream
-    quantity: 30
-    unit: ml
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 50 ml vodka
+  - 20 ml coffee liqueur
+  - 30 ml cream
+  - Ice (adjust to taste)
 ---
 
 # White Russian

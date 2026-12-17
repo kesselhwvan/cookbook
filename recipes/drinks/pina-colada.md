@@ -1,46 +1,29 @@
 ---
-title: pina colada
-chapter: drinks
-category: cocktails
-cuisine: puerto rican
-created: 2026-12-16
-modified: 2026-12-16
+name: pina colada
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: puerto rican
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - blender
   - hurricane glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: white rum
-    quantity: 50
-    unit: ml
-  - name: coconut cream
-    quantity: 30
-    unit: ml
-  - name: pineapple juice
-    quantity: 50
-    unit: ml
-  - name: pineapple wedge
-    quantity: 1
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 50 ml white rum
+  - 30 ml coconut cream
+  - 50 ml pineapple juice
+  - 1 pineapple wedge
+  - Ice (adjust to taste)
 ---
 
 # Pina Colada

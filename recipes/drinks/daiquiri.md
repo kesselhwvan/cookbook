@@ -1,45 +1,29 @@
 ---
-title: daiquiri
-chapter: drinks
-category: cocktails
-cuisine: cuban
-created: 2026-12-16
-modified: 2026-12-16
+name: daiquiri
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: cuban
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - cocktail shaker
   - strainer
   - coupe glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: white rum
-    quantity: 60
-    unit: ml
-  - name: lime juice
-    quantity: 20
-    unit: ml
-  - name: sugar syrup
-    quantity: 10
-    unit: ml
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 60 ml white rum
+  - 20 ml lime juice
+  - 10 ml sugar syrup
+  - Ice (adjust to taste)
 ---
 
 # Daiquiri

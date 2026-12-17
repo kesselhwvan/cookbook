@@ -1,45 +1,29 @@
 ---
-title: mint julep
-chapter: drinks
-category: cocktails
-cuisine: american
-created: 2026-12-16
-modified: 2026-12-16
+name: mint julep
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: american
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - julep cup
   - muddler
   - bar spoon
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: bourbon
-    quantity: 60
-    unit: ml
-  - name: mint
-    quantity: 4
-    unit: sprig
-  - name: sugar syrup
-    quantity: 10
-    unit: ml
-  - name: crushed ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 60 ml bourbon
+  - 4 sprigs mint
+  - 10 ml sugar syrup
+  - Crushed ice (adjust to taste)
 ---
 
 # Mint Julep

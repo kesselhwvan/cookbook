@@ -1,38 +1,25 @@
 ---
-title: kir royale
-chapter: drinks
-category: cocktails
-cuisine: french
-created: 2026-12-17
-modified: 2026-12-17
+name: kir royale
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: french
+dateCreated: 2026-12-17
+dateModified: 2026-12-17
 image:
 
-equipment:
+tool:
   - champagne flute
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: creme de cassis
-    quantity: 10
-    unit: ml
-  - name: chilled champagne
-    quantity: 90
-    unit: ml
+recipeIngredient:
+  - 10 ml creme de cassis
+  - 90 ml chilled champagne
 ---
 
 # Kir royale

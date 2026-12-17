@@ -1,50 +1,31 @@
 ---
-title: pisco sour
-chapter: drinks
-category: cocktails
-cuisine: peruvian
-created: 2026-12-16
-modified: 2026-12-16
+name: pisco sour
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: peruvian
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - cocktail shaker
   - strainer
   - coupe glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: false
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: pisco
-    quantity: 60
-    unit: ml
-  - name: lime juice
-    quantity: 30
-    unit: ml
-  - name: sugar syrup
-    quantity: 20
-    unit: ml
-  - name: egg white
-    quantity: 1
-  - name: angostura bitters
-    quantity: 3
-    unit: dash
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 60 ml pisco
+  - 30 ml lime juice
+  - 20 ml sugar syrup
+  - 1 egg white
+  - 3 dashes angostura bitters
+  - Ice (adjust to taste)
 ---
 
 # Pisco Sour

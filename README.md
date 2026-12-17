@@ -4,6 +4,8 @@
 
 To see what is new in each version, read the [release notes](https://github.com/kesselhwvan/cookbook/releases).
 
+The recipes are also available as [JSON-LD files (zip)](https://github.com/kesselhwvan/cookbook/releases/latest/download/recipes-jsonld.zip) in the [schema.org/Recipe](https://schema.org/Recipe) format, which recipe apps and websites can read.
+
 ## How to use
 
 The cookbook is divided into chapters, such as Breakfast, Lunch and Dinner. It opens with a main table of contents listing the chapters, and each chapter starts with its own table of contents listing its recipes.

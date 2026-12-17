@@ -1,55 +1,32 @@
 ---
-title: greek salad
-chapter: salads
-category: salads
-cuisine: greek
-created: 2026-12-16
-modified: 2026-12-16
+name: greek salad
+author: Hugo van Kessel
+recipeCategory: salads
+recipeCuisine: greek
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - bowl
   - knife
 
-time:
-  value: 15
-  unit: minutes
+totalTime: PT15M
+recipeYield: 4 servings
 
-yield:
-  servings: 4
+suitableForDiet:
+  - GlutenFreeDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: false
-  dairy_free: false
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: tomatoes
-    quantity: 4
-  - name: cucumber
-    quantity: 1
-  - name: red onion
-    quantity: 0.5
-  - name: green bell pepper
-    quantity: 1
-  - name: kalamata olives
-    quantity: 100
-    unit: g
-  - name: feta
-    quantity: 200
-    unit: g
-  - name: dried oregano
-    quantity: 1
-    unit: tsp
-  - name: olive oil
-    quantity: 4
-    unit: tbsp
-  - name: salt
-    quantity: adjust to taste
+recipeIngredient:
+  - 4 tomatoes
+  - 1 cucumber
+  - 1/2 red onion
+  - 1 green bell pepper
+  - 100 g kalamata olives
+  - 200 g feta
+  - 1 tsp dried oregano
+  - 4 tbsp olive oil
+  - Salt (adjust to taste)
 ---
 
 # Greek Salad

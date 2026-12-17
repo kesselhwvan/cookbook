@@ -125,10 +125,10 @@ pub fn build(recipes: &[Recipe]) -> Book {
 /// Within a group, recipes are in alphabetical order of title.
 fn group<'a>(recipes: impl Iterator<Item = &'a Recipe>) -> (Vec<Doc>, Vec<Group>) {
     let mut recipes: Vec<(Option<&str>, &Recipe)> = recipes
-        .map(|r| (r.category.as_deref().filter(|c| *c != r.chapter), r))
+        .map(|r| (r.recipe_category.as_deref().filter(|c| *c != r.chapter), r))
         .collect();
     // None sorts before Some, so ungrouped recipes come first.
-    recipes.sort_by_cached_key(|(category, r)| (*category, sort_key(&r.title)));
+    recipes.sort_by_cached_key(|(category, r)| (*category, sort_key(&r.name)));
 
     let mut groups: Vec<Group> = Vec::new();
     for (i, (category, _)) in recipes.iter().enumerate() {

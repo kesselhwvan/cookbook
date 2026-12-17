@@ -1,46 +1,29 @@
 ---
-title: paloma
-chapter: drinks
-category: cocktails
-cuisine: mexican
-created: 2026-12-16
-modified: 2026-12-16
+name: paloma
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: mexican
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - highball glass
   - bar spoon
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: tequila blanco
-    quantity: 50
-    unit: ml
-  - name: lime juice
-    quantity: 10
-    unit: ml
-  - name: grapefruit soda
-    quantity: 100
-    unit: ml
-  - name: salt
-    quantity: a pinch
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 50 ml tequila blanco
+  - 10 ml lime juice
+  - 100 ml grapefruit soda
+  - Salt (a pinch)
+  - Ice (adjust to taste)
 ---
 
 # Paloma

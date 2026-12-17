@@ -1,46 +1,29 @@
 ---
-title: tequila sunrise
-chapter: drinks
-category: cocktails
-cuisine: american
-created: 2026-12-17
-modified: 2026-12-17
+name: tequila sunrise
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: american
+dateCreated: 2026-12-17
+dateModified: 2026-12-17
 image:
 
-equipment:
+tool:
   - highball glass
   - bar spoon
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: tequila
-    quantity: 45
-    unit: ml
-  - name: orange juice
-    quantity: 90
-    unit: ml
-  - name: grenadine
-    quantity: 15
-    unit: ml
-  - name: orange slice
-    quantity: 1
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 45 ml tequila
+  - 90 ml orange juice
+  - 15 ml grenadine
+  - 1 orange slice
+  - Ice (adjust to taste)
 ---
 
 # Tequila sunrise

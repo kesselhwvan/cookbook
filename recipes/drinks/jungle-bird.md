@@ -1,53 +1,32 @@
 ---
-title: jungle bird
-chapter: drinks
-category: cocktails
-cuisine: malaysian
-created: 2026-12-17
-modified: 2026-12-17
+name: jungle bird
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: malaysian
+dateCreated: 2026-12-17
+dateModified: 2026-12-17
 image:
 
-equipment:
+tool:
   - cocktail shaker
   - strainer
   - old fashioned glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: dark rum
-    quantity: 45
-    unit: ml
-  - name: Campari
-    quantity: 20
-    unit: ml
-  - name: pineapple juice
-    quantity: 45
-    unit: ml
-  - name: lime juice
-    quantity: 15
-    unit: ml
-  - name: demerara sugar syrup
-    quantity: 15
-    unit: ml
-  - name: pineapple wedge
-    quantity: 1
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 45 ml dark rum
+  - 20 ml Campari
+  - 45 ml pineapple juice
+  - 15 ml lime juice
+  - 15 ml demerara sugar syrup
+  - 1 pineapple wedge
+  - Ice (adjust to taste)
 ---
 
 # Jungle bird

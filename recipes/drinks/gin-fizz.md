@@ -1,50 +1,31 @@
 ---
-title: gin fizz
-chapter: drinks
-category: cocktails
-cuisine: american
-created: 2026-12-17
-modified: 2026-12-17
+name: gin fizz
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: american
+dateCreated: 2026-12-17
+dateModified: 2026-12-17
 image:
 
-equipment:
+tool:
   - cocktail shaker
   - strainer
   - highball glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: gin
-    quantity: 45
-    unit: ml
-  - name: lemon juice
-    quantity: 30
-    unit: ml
-  - name: sugar syrup
-    quantity: 10
-    unit: ml
-  - name: soda water
-    quantity: 60
-    unit: ml
-  - name: lemon slice
-    quantity: 1
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 45 ml gin
+  - 30 ml lemon juice
+  - 10 ml sugar syrup
+  - 60 ml soda water
+  - 1 lemon slice
+  - Ice (adjust to taste)
 ---
 
 # Gin fizz

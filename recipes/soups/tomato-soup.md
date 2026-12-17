@@ -1,38 +1,25 @@
 ---
-title: tomato soup
-chapter: soups
-category: soups
-cuisine: dutch
-created: 2026-12-16
-modified: 2026-12-16
+name: tomato soup
+author: Hugo van Kessel
+recipeCategory: soups
+recipeCuisine: dutch
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - pan
   - hand blender
 
-time:
-  value: 30
-  unit: minutes
+totalTime: PT30M
+recipeYield: 4 servings
 
-yield:
-  servings: 4
-
-ingredients:
-  - name: tomatoes
-    quantity: 800
-    unit: g
-  - name: onion
-    quantity: 1
-  - name: garlic
-    quantity: 2
-    unit: clove
-  - name: vegetable stock
-    quantity: 500
-    unit: ml
-  - name: olive oil
-    quantity: 1
-    unit: tbsp
+recipeIngredient:
+  - 800 g tomatoes
+  - 1 onion
+  - 2 cloves garlic
+  - 500 ml vegetable stock
+  - 1 tbsp olive oil
 ---
 
 # Tomato soup

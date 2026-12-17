@@ -1,51 +1,31 @@
 ---
-title: penicillin
-chapter: drinks
-category: cocktails
-cuisine: american
-created: 2026-12-16
-modified: 2026-12-16
+name: penicillin
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: american
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - cocktail shaker
   - strainer
   - old fashioned glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: blended scotch whisky
-    quantity: 50
-    unit: ml
-  - name: lemon juice
-    quantity: 25
-    unit: ml
-  - name: honey-ginger syrup
-    quantity: 20
-    unit: ml
-  - name: islay single malt whisky
-    quantity: 10
-    unit: ml
-  - name: candied ginger
-    quantity: 1
-    optional: true
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 50 ml blended scotch whisky
+  - 25 ml lemon juice
+  - 20 ml honey-ginger syrup
+  - 10 ml islay single malt whisky
+  - 1 candied ginger (optional)
+  - Ice (adjust to taste)
 ---
 
 # Penicillin

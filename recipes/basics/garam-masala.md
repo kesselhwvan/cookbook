@@ -1,51 +1,31 @@
 ---
-title: garam masala
-chapter: basics
-category: spice mixes
-cuisine: indian
-created: 2026-12-16
-modified: 2026-12-16
+name: garam masala
+author: Hugo van Kessel
+recipeCategory: spice mixes
+recipeCuisine: indian
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - dry pan
   - spice grinder
 
-time:
-  value: 10
-  unit: minutes
+totalTime: PT10M
+recipeYield: 20 servings
 
-yield:
-  servings: 20
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: coriander seeds
-    quantity: 2
-    unit: tbsp
-  - name: cumin seeds
-    quantity: 2
-    unit: tbsp
-  - name: black peppercorns
-    quantity: 1
-    unit: tbsp
-  - name: green cardamom pods
-    quantity: 10
-  - name: cloves
-    quantity: 1
-    unit: tsp
-  - name: cinnamon stick
-    quantity: 1
-  - name: nutmeg
-    quantity: 0.25
+recipeIngredient:
+  - 2 tbsp coriander seeds
+  - 2 tbsp cumin seeds
+  - 1 tbsp black peppercorns
+  - 10 green cardamom pods
+  - 1 tsp cloves
+  - 1 cinnamon stick
+  - 1/4 nutmeg
 ---
 
 # Garam Masala

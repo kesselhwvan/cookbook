@@ -1,45 +1,29 @@
 ---
-title: gimlet
-chapter: drinks
-category: cocktails
-cuisine: british
-created: 2026-12-16
-modified: 2026-12-16
+name: gimlet
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: british
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - cocktail shaker
   - strainer
   - coupe glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: gin
-    quantity: 60
-    unit: ml
-  - name: lime juice
-    quantity: 20
-    unit: ml
-  - name: sugar syrup
-    quantity: 15
-    unit: ml
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 60 ml gin
+  - 20 ml lime juice
+  - 15 ml sugar syrup
+  - Ice (adjust to taste)
 ---
 
 # Gimlet

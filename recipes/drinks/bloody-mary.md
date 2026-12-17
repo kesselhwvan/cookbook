@@ -1,57 +1,33 @@
 ---
-title: bloody mary
-chapter: drinks
-category: cocktails
-cuisine: french
-created: 2026-12-16
-modified: 2026-12-16
+name: bloody mary
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: french
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - highball glass
   - mixing glass
   - bar spoon
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: false
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: vodka
-    quantity: 45
-    unit: ml
-  - name: tomato juice
-    quantity: 90
-    unit: ml
-  - name: lemon juice
-    quantity: 15
-    unit: ml
-  - name: worcestershire sauce
-    quantity: 2
-    unit: dash
-  - name: tabasco
-    quantity: 2
-    unit: dash
-  - name: celery salt
-    quantity: a pinch
-  - name: black pepper
-    quantity: a pinch
-  - name: celery stalk
-    quantity: 1
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 45 ml vodka
+  - 90 ml tomato juice
+  - 15 ml lemon juice
+  - 2 dashes worcestershire sauce
+  - 2 dashes tabasco
+  - Celery salt (a pinch)
+  - Black pepper (a pinch)
+  - 1 celery stalk
+  - Ice (adjust to taste)
 ---
 
 # Bloody Mary

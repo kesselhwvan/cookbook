@@ -1,48 +1,31 @@
 ---
-title: boulevardier
-chapter: drinks
-category: cocktails
-cuisine: french
-created: 2026-12-16
-modified: 2026-12-16
+name: boulevardier
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: french
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - mixing glass
   - bar spoon
   - strainer
   - coupe glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: bourbon
-    quantity: 45
-    unit: ml
-  - name: campari
-    quantity: 30
-    unit: ml
-  - name: sweet red vermouth
-    quantity: 30
-    unit: ml
-  - name: orange zest
-    quantity: 1
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 45 ml bourbon
+  - 30 ml campari
+  - 30 ml sweet red vermouth
+  - 1 orange zest
+  - Ice (adjust to taste)
 ---
 
 # Boulevardier
