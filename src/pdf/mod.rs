@@ -13,14 +13,16 @@
 //! recipe starts, the second writes those page numbers into the contents.
 //!
 //! Submodules: `pages` (page kinds and the decorator that draws headers, bars
-//! and page numbers), `contents` (main and chapter contents pages) and
-//! `links` (clickable links added to the finished PDF) and `windmill` (the
-//! front page illustration, also added to the finished PDF).
+//! and page numbers), `contents` (main and chapter contents pages),
+//! `links` (clickable links added to the finished PDF), `sky` (the front
+//! page illustration, also added to the finished PDF) and `shrink` (smaller
+//! fonts and compressed streams in the finished PDF).
 
 mod contents;
 mod links;
 mod pages;
-mod windmill;
+mod sky;
+mod shrink;
 
 use crate::book::{self, Book};
 use crate::format::Doc;
@@ -174,8 +176,9 @@ pub fn render(b: &Book, output: &Path) -> Result<()> {
     pdf.render(&mut bytes).map_err(|e| anyhow!("rendering PDF: {e}"))?;
     // genpdf cannot draw curves or links: add both to the finished PDF.
     let mut doc = lopdf::Document::load_mem(&bytes)?;
-    windmill::add(&mut doc)?;
+    sky::add(&mut doc)?;
     links::add(&mut doc, &state.borrow())?;
+    shrink::run(&mut doc)?;
     doc.version = "1.4".into();
     doc.save(output)?;
     Ok(())
