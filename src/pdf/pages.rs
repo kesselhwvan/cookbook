@@ -156,10 +156,16 @@ impl genpdf::PageDecorator for Chrome {
                     base.with_font_size(14).with_color(GREY),
                     format!("Chapter {number}"),
                 );
+                // 36 pt, or smaller if a long title would run off the page.
+                let room = Mm::from(PAGE_WIDTH - left - MARGIN);
+                let mut size = 36;
+                while size > 20 && base.bold().with_font_size(size).str_width(&ctx.font_cache, title) > room {
+                    size -= 1;
+                }
                 let _ = area.print_str(
                     &ctx.font_cache,
                     Position::new(left, 118),
-                    base.bold().with_font_size(36),
+                    base.bold().with_font_size(size),
                     title,
                 );
                 area.add_margins(MARGIN);
