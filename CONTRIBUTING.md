@@ -31,44 +31,20 @@ cd cookbook
 
 ### Building the book locally
 
-Build the PDF. This writes `cookbook.pdf` in the repository folder:
-
 ```bash
-cargo run -- pdf
+cargo run -- pdf                            # build cookbook.pdf in this folder
+cargo run -- pdf -o ~/Desktop/cookbook.pdf  # build the PDF somewhere else
+cargo run -- list                           # list all recipes
+cargo run -- show red-lentil-soup           # show one recipe, by file name
+cargo run -- -r my-test-recipes pdf         # use another recipe folder
 ```
 
-Write the PDF somewhere else:
-
-```bash
-cargo run -- pdf -o ~/Desktop/cookbook.pdf
-```
-
-List all recipes:
-
-```bash
-cargo run -- list
-```
-
-Show one recipe, by its file name without `.md`:
-
-```bash
-cargo run -- show red-lentil-soup
-```
-
-Use another recipe folder with `-r`, for example to test a few recipes on their own:
-
-```bash
-cargo run -- -r my-test-recipes pdf
-```
-
-The first build downloads and compiles the dependencies, which takes a while. Later builds are fast. The generated PDF is ignored by git.
+The first build takes a while; later builds are fast.
 
 ### Checking the code
 
-Before opening a pull request, check that the code has no warnings:
-
 ```bash
-cargo clippy
+cargo clippy  # check the code for warnings before opening a pull request
 ```
 
 ### Releasing
@@ -79,35 +55,16 @@ Releases use [cargo-release](https://github.com/crate-ci/cargo-release). Install
 cargo install cargo-release
 ```
 
-Releases are made from an up-to-date `main` branch. Every command below first does a dry run that only shows what would happen; add `--execute` to really do it.
-
-Release the current version in `Cargo.toml` as it is, without changing the number. Use this only when that version has not been released yet:
+Release from an up-to-date `main` branch. Each command below is a dry run that only shows what would happen; add `--execute` to really release.
 
 ```bash
-cargo release --execute
+cargo release        # release the current version, if not yet released
+cargo release patch  # 0.1.0 -> 0.1.1, small fixes
+cargo release minor  # 0.1.0 -> 0.2.0, new recipes or features
+cargo release major  # 0.1.0 -> 1.0.0, big changes
 ```
 
-Release a patch version, for small changes such as fixing a typo or a quantity (0.1.0 becomes 0.1.1):
-
-```bash
-cargo release patch --execute
-```
-
-Release a minor version, for new recipes or new features (0.1.0 becomes 0.2.0):
-
-```bash
-cargo release minor --execute
-```
-
-Release a major version, for big changes such as a new layout or a reorganised book (0.1.0 becomes 1.0.0):
-
-```bash
-cargo release major --execute
-```
-
-Each release commits the new version as `Release X.Y.Z`, tags it `vX.Y.Z` and pushes both to GitHub. The tag starts the workflow in `.github/workflows/release.yml`, which builds the PDF and publishes it as a GitHub release with generated release notes. The download link in the README always points to the newest release.
-
-The version number and the month and year of the build are printed on the front page of the PDF.
+Each release commits and tags the new version. A GitHub workflow then builds the PDF and publishes it as a release with generated release notes.
 
 ### Project layout
 
