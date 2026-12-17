@@ -86,6 +86,9 @@ impl Element for MarkRecipe {
         let page = s.page;
         s.recipe_pages[self.1][self.2].get_or_insert(page);
         self.3.inc(1);
+        if Some(self.3.position()) == self.3.length() {
+            self.3.set_message("(writing pages)");
+        }
         Ok(RenderResult::default())
     }
 }
