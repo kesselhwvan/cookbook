@@ -1,5 +1,4 @@
 ---
-id: recipe-9009
 title: vinaigrette
 chapter: sauces-dressings-dips
 category: dressings

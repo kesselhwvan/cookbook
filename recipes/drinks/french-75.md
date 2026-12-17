@@ -1,5 +1,4 @@
 ---
-id: recipe-0025
 title: french 75
 chapter: drinks
 category: cocktails

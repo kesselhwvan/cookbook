@@ -1,5 +1,4 @@
 ---
-id: recipe-0029
 title: mint julep
 chapter: drinks
 category: cocktails

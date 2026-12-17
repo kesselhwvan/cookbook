@@ -1,5 +1,4 @@
 ---
-id: recipe-0013
 title: lemonade
 chapter: drinks
 category: soft drinks

@@ -1,5 +1,4 @@
 ---
-id: recipe-9006
 title: caprese sandwich
 chapter: lunch
 category: sandwiches

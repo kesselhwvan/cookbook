@@ -1,5 +1,4 @@
 ---
-id: recipe-0018
 title: penicillin
 chapter: drinks
 category: cocktails

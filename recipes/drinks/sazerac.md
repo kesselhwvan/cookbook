@@ -1,5 +1,4 @@
 ---
-id: recipe-0030
 title: sazerac
 chapter: drinks
 category: cocktails

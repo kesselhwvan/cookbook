@@ -1,5 +1,4 @@
 ---
-id: recipe-0007
 title: espresso martini
 chapter: drinks
 category: cocktails

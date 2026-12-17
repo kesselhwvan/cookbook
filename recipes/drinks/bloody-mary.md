@@ -1,5 +1,4 @@
 ---
-id: recipe-0032
 title: bloody mary
 chapter: drinks
 category: cocktails

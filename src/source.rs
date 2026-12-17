@@ -9,7 +9,6 @@ use std::path::{Path, PathBuf};
 
 #[derive(Debug, Deserialize)]
 pub struct Recipe {
-    pub id: String,
     pub title: String,
     /// Chapter slug, e.g. `dinner`. Decides where the recipe goes in the book.
     pub chapter: String,
@@ -93,17 +92,20 @@ pub enum Block {
     Bullets(Vec<String>),
 }
 
+/// Folder holding the recipe template; it is not part of the book.
+const TEMPLATE_FOLDER: &str = "template";
+
 /// Every recipe file under `dir`, searched recursively and sorted by path.
-/// Files whose name starts with `_` (templates) are skipped.
+/// The template folder is skipped.
 pub fn recipe_files(dir: &Path) -> Result<Vec<PathBuf>> {
     let mut files = Vec::new();
     for entry in std::fs::read_dir(dir).with_context(|| format!("reading {}", dir.display()))? {
         let path = entry?.path();
         if path.is_dir() {
-            files.extend(recipe_files(&path)?);
-        } else if path.extension().is_some_and(|e| e == "md")
-            && !path.file_name().unwrap().to_string_lossy().starts_with('_')
-        {
+            if path.file_name().is_some_and(|n| n != TEMPLATE_FOLDER) {
+                files.extend(recipe_files(&path)?);
+            }
+        } else if path.extension().is_some_and(|e| e == "md") {
             files.push(path);
         }
     }
@@ -111,7 +113,8 @@ pub fn recipe_files(dir: &Path) -> Result<Vec<PathBuf>> {
     Ok(files)
 }
 
-/// Loads every recipe under `dir`, sorted by recipe id.
+/// Loads every recipe under `dir`, in path order. A recipe is known by its
+/// file name (e.g. `tzatziki`), so two files with the same name are a warning.
 pub fn load_dir(dir: &Path) -> Result<Vec<Recipe>> {
     let mut recipes = Vec::new();
     for path in recipe_files(dir)? {
@@ -130,16 +133,10 @@ pub fn load_dir(dir: &Path) -> Result<Vec<Recipe>> {
         }
         recipes.push((path, recipe));
     }
-    // Sort by id; files with the same id keep their path order.
-    recipes.sort_by(|a, b| a.1.id.cmp(&b.1.id));
-    for pair in recipes.windows(2) {
-        if pair[0].1.id == pair[1].1.id {
-            eprintln!(
-                "warning: {} and {} have the same id '{}'",
-                pair[0].0.display(),
-                pair[1].0.display(),
-                pair[0].1.id
-            );
+    let mut seen = std::collections::HashMap::new();
+    for (path, _) in &recipes {
+        if let Some(first) = seen.insert(path.file_stem(), path) {
+            eprintln!("warning: {} and {} have the same file name", first.display(), path.display());
         }
     }
     Ok(recipes.into_iter().map(|(_, r)| r).collect())

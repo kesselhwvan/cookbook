@@ -1,5 +1,4 @@
 ---
-id: recipe-0016
 title: bramble
 chapter: drinks
 category: cocktails

@@ -1,5 +1,4 @@
 ---
-id: recipe-XXXX
 title: Spaghetti and Meatballs in Creamy Tomato Sauce
 chapter: dinner
 category: pasta

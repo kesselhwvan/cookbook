@@ -1,5 +1,4 @@
 ---
-id: recipe-0031
 title: last word
 chapter: drinks
 category: cocktails

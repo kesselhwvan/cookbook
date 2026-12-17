@@ -1,5 +1,4 @@
 ---
-id: recipe-0022
 title: mai tai
 chapter: drinks
 category: cocktails

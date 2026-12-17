@@ -1,5 +1,4 @@
 ---
-id: recipe-9001
 title: overnight oats
 chapter: breakfast
 category: breakfast
