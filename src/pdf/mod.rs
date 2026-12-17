@@ -155,13 +155,35 @@ fn recipe(pdf: &mut genpdf::Document, doc: &Doc) {
     }
 }
 
-/// A progress bar on stderr that counts recipes; hidden when stderr is not a terminal.
-fn progress(b: &Book, step: &str) -> ProgressBar {
+/// Steps shown on stderr while rendering; hidden when stderr is not a terminal.
+const STEPS: usize = 6;
+const WIDTH: usize = 28;
+
+/// A bar for one layout pass that counts recipes. After the last recipe,
+/// genpdf still writes the pages, which the message shows.
+fn progress(b: &Book, step: usize, name: &str) -> ProgressBar {
     let total = b.chapters.iter().map(|c| c.docs.len()).sum::<usize>();
-    let style = ProgressStyle::with_template("{prefix:<22} [{bar:30}] {pos}/{len} recipes")
-        .expect("valid template")
-        .progress_chars("=> ");
-    ProgressBar::new(total as u64).with_style(style).with_prefix(step.to_string())
+    let template = format!("{{prefix:<{WIDTH}}} [{{bar:30}}] {{pos}}/{{len}} recipes {{msg}}");
+    let style = ProgressStyle::with_template(&template).expect("valid template").progress_chars("=> ");
+    let bar = ProgressBar::new(total as u64)
+        .with_style(style)
+        .with_prefix(format!("{step}/{STEPS} {name}"));
+    bar.enable_steady_tick(Duration::from_millis(100));
+    bar
+}
+
+/// Runs one finishing step behind a spinner, and leaves its line with a tick.
+fn step<T>(step: usize, name: &str, f: impl FnOnce() -> Result<T>) -> Result<T> {
+    let template = format!("{{prefix:<{WIDTH}}} {{spinner}}");
+    let spinner = ProgressBar::new_spinner()
+        .with_style(ProgressStyle::with_template(&template).expect("valid template"))
+        .with_prefix(format!("{step}/{STEPS} {name}"));
+    spinner.enable_steady_tick(Duration::from_millis(100));
+    let result = f()?;
+    let done = format!("{{prefix:<{WIDTH}}} \u{2713}");
+    spinner.set_style(ProgressStyle::with_template(&done).expect("valid template"));
+    spinner.finish();
+    Ok(result)
 }
 
 pub fn render(b: &Book, output: &Path) -> Result<()> {
@@ -170,10 +192,10 @@ pub fn render(b: &Book, output: &Path) -> Result<()> {
         chapters: vec![None; b.chapters.len()],
         recipes: b.chapters.iter().map(|c| vec![None; c.docs.len()]).collect(),
     };
-    let bar = progress(b, "1/3 Laying out pages");
+    let bar = progress(b, 1, "Laying out pages");
     let (pdf, state) = document(b, &empty, &bar)?;
     pdf.render(std::io::sink()).map_err(|e| anyhow!("rendering PDF: {e}"))?;
-    bar.finish();
+    bar.finish_with_message("");
     let pages = {
         let s = state.borrow();
         let number = |p: &Option<usize>| p.and_then(|p| s.number(p));
@@ -184,27 +206,24 @@ pub fn render(b: &Book, output: &Path) -> Result<()> {
     };
 
     // Pass 2: the same layout, with page numbers in the contents pages.
-    let bar = progress(b, "2/3 Writing recipes");
+    let bar = progress(b, 2, "Writing recipes");
     let (pdf, state) = document(b, &pages, &bar)?;
     let mut bytes = Vec::new();
     pdf.render(&mut bytes).map_err(|e| anyhow!("rendering PDF: {e}"))?;
-    bar.finish();
+    bar.finish_with_message("");
 
-    let spinner = ProgressBar::new_spinner()
-        .with_style(ProgressStyle::with_template("{prefix:<22} {spinner} {msg}").expect("valid template"))
-        .with_prefix("3/3 Finishing")
-        .with_message("reading the PDF");
-    spinner.enable_steady_tick(Duration::from_millis(100));
     // genpdf cannot draw curves or links: add both to the finished PDF.
-    let mut doc = lopdf::Document::load_mem(&bytes)?;
-    spinner.set_message("drawing the front page and adding links");
-    sky::add(&mut doc)?;
-    links::add(&mut doc, &state.borrow())?;
-    spinner.set_message("shrinking fonts and compressing");
-    shrink::run(&mut doc)?;
-    doc.version = "1.4".into();
-    spinner.set_message("saving");
-    doc.save(output)?;
-    spinner.finish_with_message("done");
+    let mut doc = step(3, "Drawing the front page", || {
+        let mut doc = lopdf::Document::load_mem(&bytes)?;
+        sky::add(&mut doc)?;
+        Ok(doc)
+    })?;
+    step(4, "Adding links", || links::add(&mut doc, &state.borrow()))?;
+    step(5, "Shrinking the file", || shrink::run(&mut doc))?;
+    step(6, "Saving", || {
+        doc.version = "1.4".into();
+        doc.save(output)?;
+        Ok(())
+    })?;
     Ok(())
 }

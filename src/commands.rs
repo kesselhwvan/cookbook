@@ -34,11 +34,6 @@ pub fn export_pdf(dir: &Path, output: &Path) -> Result<()> {
     let book = book::build(&recipes);
     // 3. Output layer: render the book to a PDF.
     pdf::render(&book, output)?;
-    println!(
-        "Wrote {} recipe(s) in {} chapter(s) to {}",
-        recipes.len(),
-        book.chapters.len(),
-        output.display()
-    );
+    println!("Done");
     Ok(())
 }
