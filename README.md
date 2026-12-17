@@ -2,9 +2,9 @@
 
 ## Download
 
-**[Download the latest cookbook (PDF)](https://github.com/kesselhwvan/cookbook/releases/latest/download/cookbook.pdf)**
+**[Download the latest cookbook (PDF)](https://github.com/kesselhwvan/cookbook/releases/latest/download/cookbook.pdf)**. This link always gives the newest version.
 
-This link always gives the newest version. To see what is new in each version, read the [release notes](https://github.com/kesselhwvan/cookbook/releases).
+To see what is new in each version, read the [release notes](https://github.com/kesselhwvan/cookbook/releases).
 
 ## How to use
 
