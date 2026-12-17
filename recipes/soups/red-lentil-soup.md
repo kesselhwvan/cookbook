@@ -47,7 +47,18 @@ ingredients:
   - name: ground cumin
     quantity: 1
     unit: tsp
-    optional: true
+  - name: ground turmeric
+    quantity: 1
+    unit: tsp
+  - name: paprika powder
+    quantity: 1
+    unit: tsp
+  - name: curry powder
+    quantity: 1
+    unit: tsp
+  - name: ground cinnamon
+    quantity: 1
+    unit: tsp
   - name: salt
     quantity: adjust to taste
   - name: cold Greek yoghurt, to garnish
@@ -64,18 +75,19 @@ ingredients:
 
 ## Description
 
-Thick, smooth soup of red lentils, carrot and celery, topped with a fresh lemon yoghurt.
+Thick, smooth, spiced soup of red lentils, carrot and celery, topped with a fresh lemon yoghurt.
 
 ## Instructions
 
 1. Chop the onion and garlic. Peel the carrots, wash the celery, and cut both into small pieces. Finely chop the ginger and chilli if using.
 2. Fry the onion in the olive oil until soft, then add the garlic, and the ginger and chilli if using.
-3. Add the carrot and celery and fry for a few minutes.
-4. Add the lentils and the stock, or the stock cube with water, up to 1 to 1.5 l.
-5. Bring to the boil, then simmer on low heat for 30 to 45 minutes until everything is very soft. Stir now and then so nothing sticks to the bottom.
-6. Blend thoroughly with the hand blender until completely smooth.
-7. Season with the cumin, if using, and salt.
-8. Mix the cold yoghurt with the lemon juice and spoon it on top of each bowl when serving.
+3. Add the cumin, turmeric, paprika, curry and cinnamon and fry for 1 minute until fragrant.
+4. Add the carrot and celery and fry for a few minutes.
+5. Add the lentils and the stock, or the stock cube with water, up to 1 to 1.5 l.
+6. Bring to the boil, then simmer on low heat for 30 to 45 minutes until everything is very soft. Stir now and then so nothing sticks to the bottom.
+7. Blend thoroughly with the hand blender until completely smooth.
+8. Season with salt.
+9. Mix the cold yoghurt with the lemon juice and spoon it on top of each bowl when serving.
 
 ## Notes
 
