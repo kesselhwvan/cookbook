@@ -1,5 +1,4 @@
 ---
-id: recipe-0006
 title: dry martini
 chapter: drinks
 category: cocktails

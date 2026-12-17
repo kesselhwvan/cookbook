@@ -1,5 +1,4 @@
 ---
-id: recipe-9004
 title: banana bread
 chapter: baking
 category: baking

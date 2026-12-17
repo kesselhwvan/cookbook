@@ -1,5 +1,4 @@
 ---
-id: recipe-0002
 title: whipped feta
 chapter: sauces-dressings-dips
 category: dips

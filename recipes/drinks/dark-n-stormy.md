@@ -1,5 +1,4 @@
 ---
-id: recipe-0021
 title: "dark 'n' stormy"
 chapter: drinks
 category: cocktails

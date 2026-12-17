@@ -1,5 +1,4 @@
 ---
-id: recipe-0027
 title: caipirinha
 chapter: drinks
 category: cocktails

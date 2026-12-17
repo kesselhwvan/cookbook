@@ -1,5 +1,4 @@
 ---
-id: recipe-0028
 title: tom collins
 chapter: drinks
 category: cocktails

@@ -1,5 +1,4 @@
 ---
-id: recipe-0014
 title: pisco sour
 chapter: drinks
 category: cocktails

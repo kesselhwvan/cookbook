@@ -1,5 +1,4 @@
 ---
-id: recipe-0012
 title: manhattan
 chapter: drinks
 category: cocktails

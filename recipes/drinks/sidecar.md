@@ -1,5 +1,4 @@
 ---
-id: recipe-0026
 title: sidecar
 chapter: drinks
 category: cocktails

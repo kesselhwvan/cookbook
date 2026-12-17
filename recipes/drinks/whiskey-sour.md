@@ -1,5 +1,4 @@
 ---
-id: recipe-0011
 title: whiskey sour
 chapter: drinks
 category: cocktails

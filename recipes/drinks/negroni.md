@@ -1,5 +1,4 @@
 ---
-id: recipe-0003
 title: negroni
 chapter: drinks
 category: cocktails

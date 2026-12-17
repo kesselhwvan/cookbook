@@ -1,5 +1,4 @@
 ---
-id: recipe-0010
 title: paloma
 chapter: drinks
 category: cocktails

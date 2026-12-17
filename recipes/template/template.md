@@ -1,8 +1,7 @@
 ---
-id: recipe-XXXX
 title: recipe name
-chapter: sauces-dressings-dips
-category: sauces-dressings-dips  # same as chapter: no heading; otherwise e.g. pasta
+chapter: chapter-name  # the chapter folder, e.g. dinner
+category: chapter-name  # same as chapter: no heading; otherwise e.g. pasta
 cuisine: cuisine
 created: YYYY-MM-DD
 modified: YYYY-MM-DD

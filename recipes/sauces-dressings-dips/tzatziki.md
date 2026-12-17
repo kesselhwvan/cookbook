@@ -1,5 +1,4 @@
 ---
-id: recipe-0001
 title: tzatziki
 chapter: sauces-dressings-dips
 category: dips

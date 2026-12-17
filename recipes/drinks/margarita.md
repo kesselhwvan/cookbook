@@ -1,5 +1,4 @@
 ---
-id: recipe-0004
 title: margarita
 chapter: drinks
 category: cocktails

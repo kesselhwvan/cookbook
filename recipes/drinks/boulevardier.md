@@ -1,5 +1,4 @@
 ---
-id: recipe-0019
 title: boulevardier
 chapter: drinks
 category: cocktails

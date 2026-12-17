@@ -1,5 +1,4 @@
 ---
-id: recipe-9002
 title: tomato soup
 chapter: soups
 category: soups

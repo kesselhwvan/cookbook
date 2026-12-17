@@ -1,5 +1,4 @@
 ---
-id: recipe-0008
 title: daiquiri
 chapter: drinks
 category: cocktails

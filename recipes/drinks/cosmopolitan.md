@@ -1,5 +1,4 @@
 ---
-id: recipe-0024
 title: cosmopolitan
 chapter: drinks
 category: cocktails

@@ -1,5 +1,4 @@
 ---
-id: recipe-9005
 title: chocolate mousse
 chapter: desserts
 category: desserts

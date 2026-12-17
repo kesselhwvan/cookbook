@@ -1,5 +1,4 @@
 ---
-id: recipe-0020
 title: moscow mule
 chapter: drinks
 category: cocktails

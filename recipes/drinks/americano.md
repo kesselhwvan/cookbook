@@ -1,5 +1,4 @@
 ---
-id: recipe-0033
 title: americano
 chapter: drinks
 category: cocktails

@@ -1,5 +1,4 @@
 ---
-id: recipe-9010
 title: greek salad
 chapter: salads
 category: salads

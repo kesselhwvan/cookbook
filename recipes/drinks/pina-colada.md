@@ -1,5 +1,4 @@
 ---
-id: recipe-0023
 title: pina colada
 chapter: drinks
 category: cocktails

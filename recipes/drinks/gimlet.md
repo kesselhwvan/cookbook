@@ -1,5 +1,4 @@
 ---
-id: recipe-0015
 title: gimlet
 chapter: drinks
 category: cocktails

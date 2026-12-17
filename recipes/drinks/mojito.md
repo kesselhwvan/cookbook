@@ -1,5 +1,4 @@
 ---
-id: recipe-9007
 title: mojito
 chapter: drinks
 category: cocktails

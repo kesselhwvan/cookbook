@@ -1,5 +1,4 @@
 ---
-id: recipe-0005
 title: old fashioned
 chapter: drinks
 category: cocktails

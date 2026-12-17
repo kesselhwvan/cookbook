@@ -1,5 +1,4 @@
 ---
-id: recipe-0009
 title: aperol spritz
 chapter: drinks
 category: cocktails

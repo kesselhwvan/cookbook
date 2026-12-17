@@ -1,5 +1,4 @@
 ---
-id: recipe-9013
 title: garam masala
 chapter: basics
 category: spice mixes

@@ -1,5 +1,4 @@
 ---
-id: recipe-0017
 title: clover club
 chapter: drinks
 category: cocktails
