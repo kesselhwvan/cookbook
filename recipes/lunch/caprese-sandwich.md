@@ -1,6 +1,6 @@
 ---
 name: caprese sandwich
-author: Hugo van Kessel
+author:
 recipeCategory: sandwiches
 recipeCuisine: italian
 dateCreated: 2026-12-16

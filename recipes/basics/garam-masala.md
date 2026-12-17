@@ -1,6 +1,6 @@
 ---
 name: garam masala
-author: Hugo van Kessel
+author:
 recipeCategory: spice mixes
 recipeCuisine: indian
 dateCreated: 2026-12-16

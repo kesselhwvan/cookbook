@@ -1,6 +1,6 @@
 ---
 name: tom collins
-author: Hugo van Kessel
+author:
 recipeCategory: cocktails
 recipeCuisine: british
 dateCreated: 2026-12-16

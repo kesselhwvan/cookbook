@@ -1,6 +1,6 @@
 ---
 name: vinaigrette
-author: Hugo van Kessel
+author:
 recipeCategory: dressings
 recipeCuisine: french
 dateCreated: 2026-12-16

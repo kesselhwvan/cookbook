@@ -1,6 +1,6 @@
 ---
 name: jungle bird
-author: Hugo van Kessel
+author:
 recipeCategory: cocktails
 recipeCuisine: malaysian
 dateCreated: 2026-12-17

@@ -1,6 +1,6 @@
 ---
 name: sidecar
-author: Hugo van Kessel
+author:
 recipeCategory: cocktails
 recipeCuisine: french
 dateCreated: 2026-12-16

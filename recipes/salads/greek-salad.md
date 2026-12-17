@@ -1,6 +1,6 @@
 ---
 name: greek salad
-author: Hugo van Kessel
+author:
 recipeCategory: salads
 recipeCuisine: greek
 dateCreated: 2026-12-16

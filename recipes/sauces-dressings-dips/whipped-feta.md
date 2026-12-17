@@ -1,6 +1,6 @@
 ---
 name: whipped feta
-author: Hugo van Kessel
+author:
 recipeCategory: dips
 recipeCuisine: mediterranean
 dateCreated: 2026-12-16

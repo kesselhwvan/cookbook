@@ -1,6 +1,6 @@
 ---
 name: tomato soup
-author: Hugo van Kessel
+author:
 recipeCategory: soups
 recipeCuisine: dutch
 dateCreated: 2026-12-16

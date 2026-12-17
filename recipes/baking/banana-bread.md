@@ -1,6 +1,6 @@
 ---
 name: banana bread
-author: Hugo van Kessel
+author:
 recipeCategory: baking
 recipeCuisine: american
 dateCreated: 2026-12-16

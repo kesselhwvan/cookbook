@@ -1,6 +1,6 @@
 ---
 name: cosmopolitan
-author: Hugo van Kessel
+author:
 recipeCategory: cocktails
 recipeCuisine: american
 dateCreated: 2026-12-16
