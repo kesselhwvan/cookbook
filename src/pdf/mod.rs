@@ -29,10 +29,12 @@ use crate::format::Doc;
 use crate::source::Block;
 use anyhow::{Result, anyhow};
 use genpdf::{Element, Position, Rotation, Scale, elements, fonts, render, style};
+use indicatif::{ProgressBar, ProgressStyle};
 use pages::{Chrome, MarkRecipe, NextPage, PageKind, Shared, State};
 use std::cell::RefCell;
 use std::path::Path;
 use std::rc::Rc;
+use std::time::Duration;
 
 const PAGE_WIDTH: f64 = 210.0;
 const PAGE_HEIGHT: f64 = 297.0;
@@ -70,7 +72,7 @@ struct Pages {
 
 /// Builds the document. `pages` holds the printed page numbers of chapters
 /// and recipes, known only after the first pass.
-fn document(b: &Book, pages: &Pages) -> Result<(genpdf::Document, Shared)> {
+fn document(b: &Book, pages: &Pages, bar: &ProgressBar) -> Result<(genpdf::Document, Shared)> {
     let state = Rc::new(RefCell::new(State {
         kind: PageKind::Front,
         page: 0,
@@ -109,7 +111,7 @@ fn document(b: &Book, pages: &Pages) -> Result<(genpdf::Document, Shared)> {
         contents::chapter(&mut pdf, i, chapter, &pages.recipes[i], &state)?;
         for (j, doc) in chapter.docs.iter().enumerate() {
             pdf.push(elements::PageBreak::new());
-            pdf.push(MarkRecipe(state.clone(), i, j));
+            pdf.push(MarkRecipe(state.clone(), i, j, bar.clone()));
             recipe(&mut pdf, doc);
         }
     }
@@ -153,14 +155,25 @@ fn recipe(pdf: &mut genpdf::Document, doc: &Doc) {
     }
 }
 
+/// A progress bar on stderr that counts recipes; hidden when stderr is not a terminal.
+fn progress(b: &Book, step: &str) -> ProgressBar {
+    let total = b.chapters.iter().map(|c| c.docs.len()).sum::<usize>();
+    let style = ProgressStyle::with_template("{prefix:<22} [{bar:30}] {pos}/{len} recipes")
+        .expect("valid template")
+        .progress_chars("=> ");
+    ProgressBar::new(total as u64).with_style(style).with_prefix(step.to_string())
+}
+
 pub fn render(b: &Book, output: &Path) -> Result<()> {
     // Pass 1: find the page on which each chapter and recipe starts.
     let empty = Pages {
         chapters: vec![None; b.chapters.len()],
         recipes: b.chapters.iter().map(|c| vec![None; c.docs.len()]).collect(),
     };
-    let (pdf, state) = document(b, &empty)?;
+    let bar = progress(b, "1/3 Laying out pages");
+    let (pdf, state) = document(b, &empty, &bar)?;
     pdf.render(std::io::sink()).map_err(|e| anyhow!("rendering PDF: {e}"))?;
+    bar.finish();
     let pages = {
         let s = state.borrow();
         let number = |p: &Option<usize>| p.and_then(|p| s.number(p));
@@ -171,15 +184,27 @@ pub fn render(b: &Book, output: &Path) -> Result<()> {
     };
 
     // Pass 2: the same layout, with page numbers in the contents pages.
-    let (pdf, state) = document(b, &pages)?;
+    let bar = progress(b, "2/3 Writing recipes");
+    let (pdf, state) = document(b, &pages, &bar)?;
     let mut bytes = Vec::new();
     pdf.render(&mut bytes).map_err(|e| anyhow!("rendering PDF: {e}"))?;
+    bar.finish();
+
+    let spinner = ProgressBar::new_spinner()
+        .with_style(ProgressStyle::with_template("{prefix:<22} {spinner} {msg}").expect("valid template"))
+        .with_prefix("3/3 Finishing")
+        .with_message("reading the PDF");
+    spinner.enable_steady_tick(Duration::from_millis(100));
     // genpdf cannot draw curves or links: add both to the finished PDF.
     let mut doc = lopdf::Document::load_mem(&bytes)?;
+    spinner.set_message("drawing the front page and adding links");
     sky::add(&mut doc)?;
     links::add(&mut doc, &state.borrow())?;
+    spinner.set_message("shrinking fonts and compressing");
     shrink::run(&mut doc)?;
     doc.version = "1.4".into();
+    spinner.set_message("saving");
     doc.save(output)?;
+    spinner.finish_with_message("done");
     Ok(())
 }

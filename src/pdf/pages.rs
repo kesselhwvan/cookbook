@@ -68,7 +68,12 @@ pub(super) type Shared = Rc<RefCell<State>>;
 
 /// Zero-size element that records the current page as the first page of
 /// recipe `.2` in chapter `.1`.
-pub(super) struct MarkRecipe(pub(super) Shared, pub(super) usize, pub(super) usize);
+pub(super) struct MarkRecipe(
+    pub(super) Shared,
+    pub(super) usize,
+    pub(super) usize,
+    pub(super) indicatif::ProgressBar,
+);
 
 impl Element for MarkRecipe {
     fn render(
@@ -80,6 +85,7 @@ impl Element for MarkRecipe {
         let mut s = self.0.borrow_mut();
         let page = s.page;
         s.recipe_pages[self.1][self.2].get_or_insert(page);
+        self.3.inc(1);
         Ok(RenderResult::default())
     }
 }
