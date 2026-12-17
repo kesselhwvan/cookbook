@@ -1,7 +1,5 @@
 # Cookbook 🧑‍🍳
 
-## Download
-
 **[Download the cookbook (PDF)](https://github.com/kesselhwvan/cookbook/releases/latest/download/cookbook.pdf)** (latest version)
 
 To see what is new in each version, read the [release notes](https://github.com/kesselhwvan/cookbook/releases).
