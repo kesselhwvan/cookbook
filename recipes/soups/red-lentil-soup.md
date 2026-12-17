@@ -1,74 +1,37 @@
 ---
-title: red lentil soup
-chapter: soups
-category: soups
-cuisine: turkish
-created: 2026-12-17
-modified: 2026-12-17
+name: red lentil soup
+author: Hugo van Kessel
+recipeCategory: soups
+recipeCuisine: turkish
+dateCreated: 2026-12-17
+dateModified: 2026-12-17
 image:
 
-equipment:
+tool:
   - large pan
   - hand blender
 
-time:
-  value: 60
-  unit: minutes
+totalTime: PT60M
+recipeYield: 4 servings
 
-yield:
-  servings: 4
-
-ingredients:
-  - name: red lentils
-    quantity: 300
-    unit: g
-  - name: onion
-    quantity: 1
-  - name: garlic
-    quantity: 2
-    unit: clove
-  - name: carrots
-    quantity: 3
-  - name: celery
-    quantity: 3
-    unit: stalk
-  - name: vegetable stock or 1 stock cube in water
-    quantity: 1 to 1.5 l
-  - name: olive oil
-    quantity: 1
-    unit: tbsp
-  - name: ginger, about 2 by 1 cm
-    quantity: 1
-    unit: piece
-    optional: true
-  - name: red chilli
-    quantity: 1
-    optional: true
-  - name: ground cumin
-    quantity: 1
-    unit: tsp
-  - name: ground turmeric
-    quantity: 1
-    unit: tsp
-  - name: paprika powder
-    quantity: 1
-    unit: tsp
-  - name: curry powder
-    quantity: 1
-    unit: tsp
-  - name: ground cinnamon
-    quantity: 1
-    unit: tsp
-  - name: salt
-    quantity: adjust to taste
-  - name: cold Greek yoghurt, to garnish
-    quantity: 4
-    unit: tbsp
-    optional: true
-  - name: lemon juice, to garnish
-    quantity: 1
-    unit: tbsp
-    optional: true
+recipeIngredient:
+  - 300 g red lentils
+  - 1 onion
+  - 2 cloves garlic
+  - 3 carrots
+  - 3 stalks celery
+  - Vegetable stock or 1 stock cube in water (1 to 1.5 l)
+  - 1 tbsp olive oil
+  - 1 piece ginger, about 2 by 1 cm (optional)
+  - 1 red chilli (optional)
+  - 1 tsp ground cumin
+  - 1 tsp ground turmeric
+  - 1 tsp paprika powder
+  - 1 tsp curry powder
+  - 1 tsp ground cinnamon
+  - Salt (adjust to taste)
+  - 4 tbsp cold Greek yoghurt, to garnish (optional)
+  - 1 tbsp lemon juice, to garnish (optional)
 ---
 
 # Red lentil soup

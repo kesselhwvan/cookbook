@@ -1,50 +1,32 @@
 ---
-title: sazerac
-chapter: drinks
-category: cocktails
-cuisine: american
-created: 2026-12-16
-modified: 2026-12-16
+name: sazerac
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: american
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - two old fashioned glasses
   - mixing glass
   - bar spoon
   - muddler
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: rye whiskey or cognac
-    quantity: 50
-    unit: ml
-  - name: sugar cube
-    quantity: 1
-  - name: "peychaud's bitters"
-    quantity: 3
-    unit: dash
-  - name: absinthe
-    quantity: 5
-    unit: ml
-  - name: lemon zest
-    quantity: 1
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 50 ml rye whiskey or cognac
+  - 1 sugar cube
+  - 3 dashes peychaud's bitters
+  - 5 ml absinthe
+  - 1 lemon zest
+  - Ice (adjust to taste)
 ---
 
 # Sazerac

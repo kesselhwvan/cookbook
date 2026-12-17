@@ -1,86 +1,41 @@
 ---
-title: Spaghetti and Meatballs in Creamy Tomato Sauce
-chapter: dinner
-category: pasta
-cuisine: italian
-created: 2026-12-17
-modified: 2026-12-17
+name: Spaghetti and Meatballs in Creamy Tomato Sauce
+author: Hugo van Kessel
+recipeCategory: pasta
+recipeCuisine: italian
+dateCreated: 2026-12-17
+dateModified: 2026-12-17
 image:
 
-equipment:
+tool:
   - mixing bowl
   - large frying pan
   - large pot
   - colander
 
-time:
-  value: 40
-  unit: minutes
+totalTime: PT40M
+recipeYield: 3 servings
 
-yield:
-  servings: 3
-
-dietary_restrictions:
-  gluten_free: false
-  lactose_free: false
-  dairy_free: false
-  egg_free: false
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: mixed beef and pork mince
-    quantity: 400
-    unit: g
-  - name: egg
-    quantity: 1
-  - name: breadcrumbs
-    quantity: 3
-    unit: tbsp
-  - name: garlic cloves
-    quantity: 3
-  - name: dried Italian herbs
-    quantity: 2
-    unit: tsp
-  - name: paprika powder
-    quantity: 0.5
-    unit: tsp
-  - name: grated Parmesan
-    quantity: 2
-    unit: tbsp
-  - name: olive oil
-    quantity: 2
-    unit: tbsp
-  - name: onion
-    quantity: 1
-  - name: tomato paste
-    quantity: 2
-    unit: tbsp
-  - name: canned diced tomatoes
-    quantity: 400
-    unit: g
-  - name: dried oregano
-    quantity: 1
-    unit: tsp
-  - name: sugar
-    quantity: 1
-    unit: tsp
-    optional: true
-  - name: cooking cream
-    quantity: 100
-    unit: ml
-  - name: spaghetti
-    quantity: 250
-    unit: g
-  - name: Parmesan, to serve
-    quantity: adjust to taste
-  - name: fresh basil
-    quantity: adjust to taste
-  - name: salt
-    quantity: adjust to taste
-  - name: black pepper
-    quantity: adjust to taste
+recipeIngredient:
+  - 400 g mixed beef and pork mince
+  - 1 egg
+  - 3 tbsp breadcrumbs
+  - 3 garlic cloves
+  - 2 tsp dried Italian herbs
+  - 1/2 tsp paprika powder
+  - 2 tbsp grated Parmesan
+  - 2 tbsp olive oil
+  - 1 onion
+  - 2 tbsp tomato paste
+  - 400 g canned diced tomatoes
+  - 1 tsp dried oregano
+  - 1 tsp sugar (optional)
+  - 100 ml cooking cream
+  - 250 g spaghetti
+  - Parmesan, to serve (adjust to taste)
+  - Fresh basil (adjust to taste)
+  - Salt (adjust to taste)
+  - Black pepper (adjust to taste)
 ---
 
 # Italian Meatballs in Creamy Tomato Sauce

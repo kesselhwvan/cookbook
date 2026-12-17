@@ -2,7 +2,7 @@
 //! text blocks. All wording and number formatting lives here, so the PDF
 //! renderer only lays out text and could be swapped for HTML or LaTeX.
 
-use crate::source::{Block, Ingredient, Quantity, Recipe};
+use crate::source::{Block, DIETS, Recipe};
 
 pub struct Doc {
     pub title: String,
@@ -19,42 +19,32 @@ pub fn to_doc(r: &Recipe) -> Doc {
     let mut meta = Vec::new();
 
     let mut line = Vec::new();
-    if let Some(c) = &r.category {
+    if let Some(c) = &r.recipe_category {
         line.push(capitalize(c));
     }
-    if let Some(c) = &r.cuisine {
+    if let Some(c) = &r.recipe_cuisine {
         line.push(capitalize(c));
     }
-    if let Some(t) = &r.time {
-        line.push(format!("{} {}", number(t.value), t.unit));
+    if let (Some(m), Some(t)) = (r.minutes, &r.total_time) {
+        line.push(duration(m, t.contains(['H', 'D'])));
     }
-    if let Some(y) = &r.yields {
-        let mut s = String::new();
-        if let Some(n) = y.servings {
-            s.push_str(&format!(
-                "{n} {}",
-                if n == 1 { "serving" } else { "servings" }
-            ));
-        }
-        if let (Some(q), Some(u)) = (y.quantity, &y.unit) {
-            let amount = format!("{} {u}", number(q));
-            s = if s.is_empty() {
-                amount
-            } else {
-                format!("{s} ({amount})")
-            };
-        }
-        if !s.is_empty() {
-            line.push(s);
-        }
+    if let Some(y) = &r.recipe_yield {
+        line.push(y.clone());
     }
     if !line.is_empty() {
         meta.push(line.join("  ·  "));
     }
 
-    let diet = dietary_labels(r);
-    if !diet.is_empty() {
-        meta.push(diet.join(", "));
+    let diets: Vec<&str> = DIETS
+        .iter()
+        .filter(|(d, _)| r.suitable_for_diet.iter().any(|x| x == d))
+        .map(|(_, label)| *label)
+        .collect();
+    if !diets.is_empty() {
+        meta.push(diets.join(", "));
+    }
+    if let Some(a) = &r.author {
+        meta.push(format!("By {a}"));
     }
 
     let mut sections = Vec::new();
@@ -69,19 +59,19 @@ pub fn to_doc(r: &Recipe) -> Doc {
             blocks: s.blocks.clone(),
         });
     }
-    if !r.ingredients.is_empty() {
+    if !r.recipe_ingredient.is_empty() {
         sections.push(DocSection {
             heading: "Ingredients".into(),
             blocks: vec![Block::Bullets(
-                r.ingredients.iter().map(ingredient).collect(),
+                r.recipe_ingredient.iter().map(|i| capitalize(&fractions(i))).collect(),
             )],
         });
     }
-    if !r.equipment.is_empty() {
+    if !r.tool.is_empty() {
         sections.push(DocSection {
             heading: "Equipment".into(),
             blocks: vec![Block::Bullets(
-                r.equipment.iter().map(|e| capitalize(e)).collect(),
+                r.tool.iter().map(|e| capitalize(e)).collect(),
             )],
         });
     }
@@ -93,78 +83,37 @@ pub fn to_doc(r: &Recipe) -> Doc {
     }
 
     Doc {
-        title: capitalize(&r.title),
+        title: capitalize(&r.name),
         meta,
         sections,
     }
 }
 
-/// "150 g greek yoghurt", "1 clove garlic", "½ cucumber",
-/// "Salt, adjust to taste", "1 tbsp dill (optional)".
-fn ingredient(i: &Ingredient) -> String {
-    let mut s = match (&i.quantity, &i.unit) {
-        (Some(Quantity::Number(q)), Some(u)) => {
-            format!("{} {} {}", number(*q), unit(u, *q), i.name)
+/// 45 -> "45 minutes"; with `hours`, 90 -> "1 hour 30 minutes".
+fn duration(minutes: u32, hours: bool) -> String {
+    let plural = |n: u32, word: &str| format!("{n} {word}{}", if n == 1 { "" } else { "s" });
+    let (h, m) = (minutes / 60, minutes % 60);
+    match (hours && h > 0, m) {
+        (false, _) => plural(minutes, "minute"),
+        (true, 0) => plural(h, "hour"),
+        (true, _) => format!("{} {}", plural(h, "hour"), plural(m, "minute")),
+    }
+}
+
+/// Typesets simple fractions: "1/2 cucumber" -> "½ cucumber", "1 1/2 l" -> "1½ l".
+fn fractions(text: &str) -> String {
+    const SIGNS: &[(&str, &str)] = &[("1/4", "¼"), ("1/3", "⅓"), ("1/2", "½"), ("2/3", "⅔"), ("3/4", "¾")];
+    let mut out: Vec<String> = Vec::new();
+    for word in text.split(' ') {
+        match SIGNS.iter().find(|(f, _)| *f == word) {
+            Some((_, sign)) => match out.last_mut() {
+                Some(prev) if prev.chars().all(|c| c.is_ascii_digit()) && !prev.is_empty() => prev.push_str(sign),
+                _ => out.push(sign.to_string()),
+            },
+            None => out.push(word.to_string()),
         }
-        (Some(Quantity::Number(q)), None) => format!("{} {}", number(*q), i.name),
-        (Some(Quantity::Text(t)), _) => format!("{} ({t})", capitalize(&i.name)),
-        (None, _) => capitalize(&i.name),
-    };
-    if i.optional {
-        s.push_str(" (optional)");
     }
-    s
-}
-
-/// Pluralizes spelled-out units ("2 cloves", "8 leaves") but not abbreviations ("2 tbsp").
-fn unit(u: &str, q: f64) -> String {
-    const ABBREVIATIONS: &[&str] = &[
-        "g", "kg", "mg", "ml", "cl", "dl", "l", "tsp", "tbsp", "oz", "lb",
-    ];
-    if q <= 1.0 || ABBREVIATIONS.contains(&u) || u.ends_with('s') {
-        u.to_string()
-    } else if let Some(stem) = u.strip_suffix('f') {
-        format!("{stem}ves") // leaf -> leaves
-    } else if u.ends_with("ch") || u.ends_with("sh") {
-        format!("{u}es") // pinch -> pinches
-    } else {
-        format!("{u}s")
-    }
-}
-
-/// 2.0 -> "2", 0.5 -> "½", 1.25 -> "1¼", 0.3 -> "0.3".
-fn number(x: f64) -> String {
-    let whole = x.trunc();
-    let frac = match ((x - whole) * 100.0).round() as i64 {
-        0 => "",
-        25 => "¼",
-        33 => "⅓",
-        50 => "½",
-        67 => "⅔",
-        75 => "¾",
-        _ => return format!("{x}"),
-    };
-    match (whole as i64, frac) {
-        (0, f) if !f.is_empty() => f.to_string(),
-        (w, f) => format!("{w}{f}"),
-    }
-}
-
-fn dietary_labels(r: &Recipe) -> Vec<String> {
-    let d = &r.dietary_restrictions;
-    [
-        (d.gluten_free, "Gluten-free"),
-        (d.lactose_free, "Lactose-free"),
-        (d.dairy_free, "Dairy-free"),
-        (d.egg_free, "Egg-free"),
-        (d.nut_free, "Nut-free"),
-        (d.peanut_free, "Peanut-free"),
-        (d.soy_free, "Soy-free"),
-    ]
-    .into_iter()
-    .filter(|(on, _)| *on)
-    .map(|(_, label)| label.to_string())
-    .collect()
+    out.join(" ")
 }
 
 pub fn capitalize(s: &str) -> String {

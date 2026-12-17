@@ -1,46 +1,29 @@
 ---
-title: americano
-chapter: drinks
-category: cocktails
-cuisine: italian
-created: 2026-12-16
-modified: 2026-12-16
+name: americano
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: italian
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - old fashioned glass
   - bar spoon
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: campari
-    quantity: 30
-    unit: ml
-  - name: sweet red vermouth
-    quantity: 30
-    unit: ml
-  - name: soda water
-    quantity: 60
-    unit: ml
-  - name: orange slice
-    quantity: 1
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 30 ml campari
+  - 30 ml sweet red vermouth
+  - 60 ml soda water
+  - 1 orange slice
+  - Ice (adjust to taste)
 ---
 
 # Americano

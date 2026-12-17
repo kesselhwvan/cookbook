@@ -1,48 +1,31 @@
 ---
-title: hanky panky
-chapter: drinks
-category: cocktails
-cuisine: british
-created: 2026-12-17
-modified: 2026-12-17
+name: hanky panky
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: british
+dateCreated: 2026-12-17
+dateModified: 2026-12-17
 image:
 
-equipment:
+tool:
   - mixing glass
   - bar spoon
   - strainer
   - coupe glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: gin
-    quantity: 45
-    unit: ml
-  - name: sweet red vermouth
-    quantity: 45
-    unit: ml
-  - name: Fernet-Branca
-    quantity: 7.5
-    unit: ml
-  - name: orange zest
-    quantity: 1
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 45 ml gin
+  - 45 ml sweet red vermouth
+  - 7.5 ml Fernet-Branca
+  - 1 orange zest
+  - Ice (adjust to taste)
 ---
 
 # Hanky panky

@@ -1,62 +1,35 @@
 ---
-title: Long Island iced tea
-chapter: drinks
-category: cocktails
-cuisine: american
-created: 2026-12-17
-modified: 2026-12-17
+name: Long Island iced tea
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: american
+dateCreated: 2026-12-17
+dateModified: 2026-12-17
 image:
 
-equipment:
+tool:
   - cocktail shaker
   - strainer
   - highball glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: vodka
-    quantity: 15
-    unit: ml
-  - name: gin
-    quantity: 15
-    unit: ml
-  - name: white rum
-    quantity: 15
-    unit: ml
-  - name: tequila
-    quantity: 15
-    unit: ml
-  - name: orange liqueur (Cointreau)
-    quantity: 15
-    unit: ml
-  - name: lemon juice
-    quantity: 25
-    unit: ml
-  - name: sugar syrup
-    quantity: 30
-    unit: ml
-  - name: cola
-    quantity: 30
-    unit: ml
-  - name: lemon slice
-    quantity: 1
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 15 ml vodka
+  - 15 ml gin
+  - 15 ml white rum
+  - 15 ml tequila
+  - 15 ml orange liqueur (Cointreau)
+  - 25 ml lemon juice
+  - 30 ml sugar syrup
+  - 30 ml cola
+  - 1 lemon slice
+  - Ice (adjust to taste)
 ---
 
 # Long Island iced tea

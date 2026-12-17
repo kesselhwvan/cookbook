@@ -1,43 +1,27 @@
 ---
-title: caprese sandwich
-chapter: lunch
-category: sandwiches
-cuisine: italian
-created: 2026-12-16
-modified: 2026-12-16
+name: caprese sandwich
+author: Hugo van Kessel
+recipeCategory: sandwiches
+recipeCuisine: italian
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - bread knife
   - cutting board
 
-time:
-  value: 10
-  unit: minutes
+totalTime: PT10M
+recipeYield: 2 servings
 
-yield:
-  servings: 2
-
-ingredients:
-  - name: ciabatta
-    quantity: 1
-  - name: mozzarella
-    quantity: 125
-    unit: g
-  - name: tomatoes
-    quantity: 2
-  - name: basil
-    quantity: 8
-    unit: leaf
-  - name: olive oil
-    quantity: 1
-    unit: tbsp
-  - name: balsamic vinegar
-    quantity: 1
-    unit: tsp
-    optional: true
-  - name: salt
-    quantity: adjust to taste
+recipeIngredient:
+  - 1 ciabatta
+  - 125 g mozzarella
+  - 2 tomatoes
+  - 8 leaves basil
+  - 1 tbsp olive oil
+  - 1 tsp balsamic vinegar (optional)
+  - Salt (adjust to taste)
 ---
 
 # Caprese Sandwich

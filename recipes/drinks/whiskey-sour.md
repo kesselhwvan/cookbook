@@ -1,53 +1,31 @@
 ---
-title: whiskey sour
-chapter: drinks
-category: cocktails
-cuisine: american
-created: 2026-12-16
-modified: 2026-12-16
+name: whiskey sour
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: american
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - cocktail shaker
   - strainer
   - old fashioned glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: false
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: bourbon
-    quantity: 45
-    unit: ml
-  - name: lemon juice
-    quantity: 25
-    unit: ml
-  - name: sugar syrup
-    quantity: 20
-    unit: ml
-  - name: egg white
-    quantity: 20
-    unit: ml
-    optional: true
-  - name: angostura bitters
-    quantity: 3
-    unit: dash
-    optional: true
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 45 ml bourbon
+  - 25 ml lemon juice
+  - 20 ml sugar syrup
+  - 20 ml egg white (optional)
+  - 3 dashes angostura bitters (optional)
+  - Ice (adjust to taste)
 ---
 
 # Whiskey Sour

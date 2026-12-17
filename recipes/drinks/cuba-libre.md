@@ -1,46 +1,29 @@
 ---
-title: cuba libre
-chapter: drinks
-category: cocktails
-cuisine: cuban
-created: 2026-12-17
-modified: 2026-12-17
+name: cuba libre
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: cuban
+dateCreated: 2026-12-17
+dateModified: 2026-12-17
 image:
 
-equipment:
+tool:
   - highball glass
   - bar spoon
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: white rum
-    quantity: 50
-    unit: ml
-  - name: lime juice
-    quantity: 10
-    unit: ml
-  - name: cola
-    quantity: 120
-    unit: ml
-  - name: lime wedge
-    quantity: 1
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 50 ml white rum
+  - 10 ml lime juice
+  - 120 ml cola
+  - 1 lime wedge
+  - Ice (adjust to taste)
 ---
 
 # Cuba libre

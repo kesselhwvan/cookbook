@@ -1,34 +1,24 @@
 ---
-title: chocolate mousse
-chapter: desserts
-category: desserts
-cuisine: french
-created: 2026-12-16
-modified: 2026-12-16
+name: chocolate mousse
+author: Hugo van Kessel
+recipeCategory: desserts
+recipeCuisine: french
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - bowl
   - whisk
 
-time:
-  value: 20
-  unit: minutes
+totalTime: PT20M
+recipeYield: 4 servings
 
-yield:
-  servings: 4
-
-ingredients:
-  - name: dark chocolate
-    quantity: 150
-    unit: g
-  - name: eggs
-    quantity: 3
-  - name: sugar
-    quantity: 1
-    unit: tbsp
-  - name: salt
-    quantity: a pinch
+recipeIngredient:
+  - 150 g dark chocolate
+  - 3 eggs
+  - 1 tbsp sugar
+  - Salt (a pinch)
 ---
 
 # Chocolate mousse

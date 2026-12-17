@@ -1,56 +1,32 @@
 ---
-title: mai tai
-chapter: drinks
-category: cocktails
-cuisine: american
-created: 2026-12-16
-modified: 2026-12-16
+name: mai tai
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: american
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - cocktail shaker
   - old fashioned glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: false
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: aged jamaican rum
-    quantity: 30
-    unit: ml
-  - name: rhum agricole
-    quantity: 30
-    unit: ml
-  - name: orange curacao
-    quantity: 15
-    unit: ml
-  - name: orgeat syrup
-    quantity: 15
-    unit: ml
-  - name: lime juice
-    quantity: 30
-    unit: ml
-  - name: sugar syrup
-    quantity: 5
-    unit: ml
-  - name: mint
-    quantity: 1
-    unit: sprig
-  - name: crushed ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 30 ml aged jamaican rum
+  - 30 ml rhum agricole
+  - 15 ml orange curacao
+  - 15 ml orgeat syrup
+  - 30 ml lime juice
+  - 5 ml sugar syrup
+  - 1 sprig mint
+  - Crushed ice (adjust to taste)
 ---
 
 # Mai Tai

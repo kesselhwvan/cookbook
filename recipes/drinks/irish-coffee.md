@@ -1,45 +1,27 @@
 ---
-title: Irish coffee
-chapter: drinks
-category: cocktails
-cuisine: irish
-created: 2026-12-17
-modified: 2026-12-17
+name: Irish coffee
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: irish
+dateCreated: 2026-12-17
+dateModified: 2026-12-17
 image:
 
-equipment:
+tool:
   - irish coffee glass
   - whisk
 
-time:
-  value: 10
-  unit: minutes
+totalTime: PT10M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: false
-  dairy_free: false
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: Irish whiskey
-    quantity: 50
-    unit: ml
-  - name: hot strong coffee
-    quantity: 120
-    unit: ml
-  - name: brown sugar
-    quantity: 1
-    unit: tsp
-  - name: whipping cream
-    quantity: 50
-    unit: ml
+recipeIngredient:
+  - 50 ml Irish whiskey
+  - 120 ml hot strong coffee
+  - 1 tsp brown sugar
+  - 50 ml whipping cream
 ---
 
 # Irish coffee

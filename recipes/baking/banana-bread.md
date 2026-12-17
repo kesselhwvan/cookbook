@@ -1,41 +1,27 @@
 ---
-title: banana bread
-chapter: baking
-category: baking
-cuisine: american
-created: 2026-12-16
-modified: 2026-12-16
+name: banana bread
+author: Hugo van Kessel
+recipeCategory: baking
+recipeCuisine: american
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - loaf tin
   - bowl
   - oven
 
-time:
-  value: 70
-  unit: minutes
+totalTime: PT70M
+recipeYield: 4 servings
 
-yield:
-  servings: 4
-
-ingredients:
-  - name: ripe bananas
-    quantity: 3
-  - name: flour
-    quantity: 200
-    unit: g
-  - name: sugar
-    quantity: 100
-    unit: g
-  - name: butter
-    quantity: 75
-    unit: g
-  - name: egg
-    quantity: 1
-  - name: baking soda
-    quantity: 1
-    unit: tsp
+recipeIngredient:
+  - 3 ripe bananas
+  - 200 g flour
+  - 100 g sugar
+  - 75 g butter
+  - 1 egg
+  - 1 tsp baking soda
 ---
 
 # Banana bread

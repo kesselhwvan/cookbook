@@ -1,7 +1,7 @@
-//! The subcommands: list, show and pdf.
+//! The subcommands: list, show, pdf and jsonld.
 
 use crate::source::{self, recipe_files};
-use crate::{book, pdf};
+use crate::{book, jsonld, pdf};
 use anyhow::{Result, bail};
 use std::fs;
 use std::path::Path;
@@ -35,5 +35,18 @@ pub fn export_pdf(dir: &Path, output: &Path) -> Result<()> {
     // 3. Output layer: render the book to a PDF.
     pdf::render(&book, output)?;
     println!("Done");
+    Ok(())
+}
+
+/// Writes one schema.org JSON-LD file per recipe to the folder `output`,
+/// named after the recipe file, e.g. `tzatziki.jsonld`.
+pub fn export_jsonld(dir: &Path, output: &Path) -> Result<()> {
+    let recipes = source::load_dir(dir)?;
+    fs::create_dir_all(output)?;
+    for r in &recipes {
+        let path = output.join(format!("{}.jsonld", r.file));
+        fs::write(&path, serde_json::to_string_pretty(&jsonld::to_jsonld(r))? + "\n")?;
+    }
+    println!("Wrote {} JSON-LD file(s) to {}", recipes.len(), output.display());
     Ok(())
 }

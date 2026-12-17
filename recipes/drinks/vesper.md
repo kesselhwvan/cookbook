@@ -1,47 +1,30 @@
 ---
-title: vesper
-chapter: drinks
-category: cocktails
-cuisine: british
-created: 2026-12-17
-modified: 2026-12-17
+name: vesper
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: british
+dateCreated: 2026-12-17
+dateModified: 2026-12-17
 image:
 
-equipment:
+tool:
   - cocktail shaker
   - strainer
   - coupe glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: gin
-    quantity: 45
-    unit: ml
-  - name: vodka
-    quantity: 15
-    unit: ml
-  - name: Lillet Blanc
-    quantity: 7.5
-    unit: ml
-  - name: lemon zest
-    quantity: 1
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 45 ml gin
+  - 15 ml vodka
+  - 7.5 ml Lillet Blanc
+  - 1 lemon zest
+  - Ice (adjust to taste)
 ---
 
 # Vesper

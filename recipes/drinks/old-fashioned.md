@@ -1,49 +1,31 @@
 ---
-title: old fashioned
-chapter: drinks
-category: cocktails
-cuisine: american
-created: 2026-12-16
-modified: 2026-12-16
+name: old fashioned
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: american
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - old fashioned glass
   - muddler
   - bar spoon
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: bourbon or rye whiskey
-    quantity: 45
-    unit: ml
-  - name: sugar cube
-    quantity: 1
-  - name: angostura bitters
-    quantity: 2
-    unit: dash
-  - name: water
-    quantity: 1
-    unit: tsp
-  - name: orange zest
-    quantity: 1
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 45 ml bourbon or rye whiskey
+  - 1 sugar cube
+  - 2 dashes angostura bitters
+  - 1 tsp water
+  - 1 orange zest
+  - Ice (adjust to taste)
 ---
 
 # Old Fashioned

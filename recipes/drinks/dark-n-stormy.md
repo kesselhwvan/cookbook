@@ -1,42 +1,27 @@
 ---
-title: "dark 'n' stormy"
-chapter: drinks
-category: cocktails
-cuisine: bermudian
-created: 2026-12-16
-modified: 2026-12-16
+name: dark 'n' stormy
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: bermudian
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - highball glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: dark rum
-    quantity: 60
-    unit: ml
-  - name: ginger beer
-    quantity: 100
-    unit: ml
-  - name: lime wedge
-    quantity: 1
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 60 ml dark rum
+  - 100 ml ginger beer
+  - 1 lime wedge
+  - Ice (adjust to taste)
 ---
 
 # Dark 'N' Stormy

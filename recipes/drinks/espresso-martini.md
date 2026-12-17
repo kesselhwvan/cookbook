@@ -1,53 +1,32 @@
 ---
-title: espresso martini
-chapter: drinks
-category: cocktails
-cuisine: british
-created: 2026-12-16
-modified: 2026-12-16
+name: espresso martini
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: british
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - cocktail shaker
   - strainer
   - coupe glass
   - espresso machine
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: vodka
-    quantity: 50
-    unit: ml
-  - name: coffee liqueur
-    quantity: 20
-    unit: ml
-  - name: espresso
-    quantity: 30
-    unit: ml
-  - name: sugar syrup
-    quantity: 10
-    unit: ml
-    optional: true
-  - name: coffee beans
-    quantity: 3
-    optional: true
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 50 ml vodka
+  - 20 ml coffee liqueur
+  - 30 ml espresso
+  - 10 ml sugar syrup (optional)
+  - 3 coffee beans (optional)
+  - Ice (adjust to taste)
 ---
 
 # Espresso Martini

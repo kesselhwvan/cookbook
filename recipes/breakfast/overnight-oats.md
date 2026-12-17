@@ -1,39 +1,25 @@
 ---
-title: overnight oats
-chapter: breakfast
-category: breakfast
-cuisine: swiss
-created: 2026-12-16
-modified: 2026-12-16
+name: overnight oats
+author: Hugo van Kessel
+recipeCategory: breakfast
+recipeCuisine: swiss
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - bowl
   - jar
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 4 servings
 
-yield:
-  servings: 4
-
-ingredients:
-  - name: rolled oats
-    quantity: 50
-    unit: g
-  - name: milk
-    quantity: 150
-    unit: ml
-  - name: greek yoghurt
-    quantity: 50
-    unit: g
-  - name: honey
-    quantity: 1
-    unit: tsp
-  - name: blueberries
-    quantity: 50
-    unit: g
+recipeIngredient:
+  - 50 g rolled oats
+  - 150 ml milk
+  - 50 g greek yoghurt
+  - 1 tsp honey
+  - 50 g blueberries
 ---
 
 # Overnight oats

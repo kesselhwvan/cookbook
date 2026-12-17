@@ -1,50 +1,31 @@
 ---
-title: clover club
-chapter: drinks
-category: cocktails
-cuisine: american
-created: 2026-12-16
-modified: 2026-12-16
+name: clover club
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: american
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - cocktail shaker
   - strainer
   - coupe glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: false
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: gin
-    quantity: 45
-    unit: ml
-  - name: lemon juice
-    quantity: 15
-    unit: ml
-  - name: raspberry syrup
-    quantity: 15
-    unit: ml
-  - name: egg white
-    quantity: 1
-  - name: raspberries
-    quantity: 3
-    optional: true
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 45 ml gin
+  - 15 ml lemon juice
+  - 15 ml raspberry syrup
+  - 1 egg white
+  - 3 raspberries (optional)
+  - Ice (adjust to taste)
 ---
 
 # Clover Club

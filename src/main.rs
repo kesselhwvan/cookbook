@@ -1,4 +1,5 @@
-//! Markdown recipes -> Recipe (data) -> Book (chapters of Doc, formatted text) -> PDF.
+//! Markdown recipes -> Recipe (data) -> Book (chapters of Doc, formatted text) -> PDF,
+//! or Recipe -> schema.org JSON-LD.
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
@@ -7,6 +8,7 @@ use std::path::PathBuf;
 mod book;
 mod commands;
 mod format;
+mod jsonld;
 mod pdf;
 mod source;
 
@@ -33,6 +35,12 @@ enum Command {
         #[arg(short, long, default_value = "cookbook.pdf")]
         output: PathBuf,
     },
+    /// Export every recipe as a schema.org JSON-LD file
+    Jsonld {
+        /// Output folder
+        #[arg(short, long, default_value = "jsonld")]
+        output: PathBuf,
+    },
 }
 
 fn main() -> Result<()> {
@@ -42,5 +50,6 @@ fn main() -> Result<()> {
         Command::List => commands::list_recipes(&cli.recipes),
         Command::Show { name } => commands::show_recipe(&cli.recipes, &name),
         Command::Pdf { output } => commands::export_pdf(&cli.recipes, &output),
+        Command::Jsonld { output } => commands::export_jsonld(&cli.recipes, &output),
     }
 }

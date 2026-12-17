@@ -1,48 +1,31 @@
 ---
-title: manhattan
-chapter: drinks
-category: cocktails
-cuisine: american
-created: 2026-12-16
-modified: 2026-12-16
+name: manhattan
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: american
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - mixing glass
   - bar spoon
   - strainer
   - coupe glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: rye whiskey
-    quantity: 50
-    unit: ml
-  - name: sweet red vermouth
-    quantity: 20
-    unit: ml
-  - name: angostura bitters
-    quantity: 1
-    unit: dash
-  - name: cocktail cherry
-    quantity: 1
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 50 ml rye whiskey
+  - 20 ml sweet red vermouth
+  - 1 dash angostura bitters
+  - 1 cocktail cherry
+  - Ice (adjust to taste)
 ---
 
 # Manhattan

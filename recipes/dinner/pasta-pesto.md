@@ -1,67 +1,34 @@
 ---
-title: pasta pesto
-chapter: dinner
-category: pasta
-cuisine: italian
-created: 2026-12-17
-modified: 2026-12-17
+name: pasta pesto
+author: Hugo van Kessel
+recipeCategory: pasta
+recipeCuisine: italian
+dateCreated: 2026-12-17
+dateModified: 2026-12-17
 image:
 
-equipment:
+tool:
   - wok
   - small frying pan
   - large pot
   - colander
 
-time:
-  value: 30
-  unit: minutes
+totalTime: PT30M
+recipeYield: 2 servings
 
-yield:
-  servings: 2
-
-dietary_restrictions:
-  gluten_free: false
-  lactose_free: false
-  dairy_free: false
-  egg_free: true
-  nut_free: false
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: penne, rigatoni or fusilli
-    quantity: 200
-    unit: g
-  - name: chicken breasts
-    quantity: 2
-  - name: Cajun spice mix
-    quantity: 1
-    unit: tbsp
-  - name: olive oil
-    quantity: 1
-    unit: tbsp
-  - name: onion
-    quantity: 1
-  - name: courgette
-    quantity: 1
-  - name: bell peppers
-    quantity: 2
-  - name: green pesto
-    quantity: 1
-    unit: jar
-  - name: creme fraiche
-    quantity: 2
-    unit: tbsp
-  - name: cherry tomatoes
-    quantity: 250
-    unit: g
-  - name: pine nuts
-    quantity: 30
-    unit: g
-  - name: feta
-    quantity: 100
-    unit: g
+recipeIngredient:
+  - 200 g penne, rigatoni or fusilli
+  - 2 chicken breasts
+  - 1 tbsp Cajun spice mix
+  - 1 tbsp olive oil
+  - 1 onion
+  - 1 courgette
+  - 2 bell peppers
+  - 1 jar green pesto
+  - 2 tbsp creme fraiche
+  - 250 g cherry tomatoes
+  - 30 g pine nuts
+  - 100 g feta
 ---
 
 # Pasta pesto

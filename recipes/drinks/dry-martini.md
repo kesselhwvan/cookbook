@@ -1,48 +1,31 @@
 ---
-title: dry martini
-chapter: drinks
-category: cocktails
-cuisine: american
-created: 2026-12-16
-modified: 2026-12-16
+name: dry martini
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: american
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - mixing glass
   - bar spoon
   - strainer
   - martini glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: gin
-    quantity: 60
-    unit: ml
-  - name: dry vermouth
-    quantity: 10
-    unit: ml
-  - name: lemon zest
-    quantity: 1
-  - name: green olive
-    quantity: 1
-    optional: true
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 60 ml gin
+  - 10 ml dry vermouth
+  - 1 lemon zest
+  - 1 green olive (optional)
+  - Ice (adjust to taste)
 ---
 
 # Dry Martini

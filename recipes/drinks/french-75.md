@@ -1,50 +1,31 @@
 ---
-title: french 75
-chapter: drinks
-category: cocktails
-cuisine: french
-created: 2026-12-16
-modified: 2026-12-16
+name: french 75
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: french
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - cocktail shaker
   - strainer
   - champagne flute
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: gin
-    quantity: 30
-    unit: ml
-  - name: lemon juice
-    quantity: 15
-    unit: ml
-  - name: sugar syrup
-    quantity: 15
-    unit: ml
-  - name: champagne
-    quantity: 60
-    unit: ml
-  - name: lemon zest
-    quantity: 1
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 30 ml gin
+  - 15 ml lemon juice
+  - 15 ml sugar syrup
+  - 60 ml champagne
+  - 1 lemon zest
+  - Ice (adjust to taste)
 ---
 
 # French 75

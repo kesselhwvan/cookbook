@@ -1,50 +1,31 @@
 ---
-title: aviation
-chapter: drinks
-category: cocktails
-cuisine: american
-created: 2026-12-17
-modified: 2026-12-17
+name: aviation
+author: Hugo van Kessel
+recipeCategory: cocktails
+recipeCuisine: american
+dateCreated: 2026-12-17
+dateModified: 2026-12-17
 image:
 
-equipment:
+tool:
   - cocktail shaker
   - strainer
   - coupe glass
 
-time:
-  value: 5
-  unit: minutes
+totalTime: PT5M
+recipeYield: 1 serving
 
-yield:
-  servings: 1
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: gin
-    quantity: 45
-    unit: ml
-  - name: maraschino liqueur
-    quantity: 15
-    unit: ml
-  - name: creme de violette
-    quantity: 5
-    unit: ml
-  - name: lemon juice
-    quantity: 15
-    unit: ml
-  - name: cocktail cherry
-    quantity: 1
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 45 ml gin
+  - 15 ml maraschino liqueur
+  - 5 ml creme de violette
+  - 15 ml lemon juice
+  - 1 cocktail cherry
+  - Ice (adjust to taste)
 ---
 
 # Aviation

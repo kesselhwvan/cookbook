@@ -7,76 +7,97 @@ use pulldown_cmark::{Event, HeadingLevel, Parser, Tag, TagEnd};
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 
+/// One recipe. The front matter uses the property names of
+/// https://schema.org/Recipe, so it maps one to one onto JSON-LD.
 #[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Recipe {
-    pub title: String,
-    /// Chapter slug, e.g. `dinner`. Decides where the recipe goes in the book.
-    pub chapter: String,
+    pub name: String,
+    pub author: Option<String>,
     /// Group within the chapter, e.g. `pasta`. Missing or equal to the
     /// chapter means the recipe is not grouped.
-    pub category: Option<String>,
-    pub cuisine: Option<String>,
-    // Read but not printed yet.
-    #[allow(dead_code)]
-    pub created: Option<String>,
-    #[allow(dead_code)]
-    pub modified: Option<String>,
-    #[allow(dead_code)]
+    pub recipe_category: Option<String>,
+    pub recipe_cuisine: Option<String>,
+    #[serde(default, deserialize_with = "text")]
+    pub date_created: Option<String>,
+    #[serde(default, deserialize_with = "text")]
+    pub date_modified: Option<String>,
     pub image: Option<String>,
     #[serde(default)]
-    pub equipment: Vec<String>,
-    pub time: Option<Time>,
-    #[serde(rename = "yield")]
-    pub yields: Option<Yield>,
+    pub tool: Vec<String>,
+    /// ISO 8601 duration, e.g. `PT1H30M`.
+    pub total_time: Option<String>,
+    /// Free text, e.g. `4 servings (250 ml)`.
+    #[serde(default, deserialize_with = "text")]
+    pub recipe_yield: Option<String>,
+    /// schema.org diet names, e.g. `GlutenFreeDiet`; see `DIETS`.
     #[serde(default)]
-    pub dietary_restrictions: Dietary,
+    pub suitable_for_diet: Vec<String>,
+    /// One line of free text per ingredient, e.g. `300 g red lentils`.
     #[serde(default)]
-    pub ingredients: Vec<Ingredient>,
+    pub recipe_ingredient: Vec<String>,
+
+    /// Chapter slug, e.g. `dinner`: the name of the folder the file is in.
+    #[serde(skip)]
+    pub chapter: String,
+    /// File name without `.md`, e.g. `tzatziki`.
+    #[serde(skip)]
+    pub file: String,
+    /// `total_time` in minutes.
+    #[serde(skip)]
+    pub minutes: Option<u32>,
     /// Filled from the Markdown body, not the front matter.
     #[serde(skip)]
     pub sections: Vec<Section>,
 }
 
-#[derive(Debug, Deserialize)]
-pub struct Time {
-    pub value: f64,
-    pub unit: String,
+/// The diets schema.org knows (https://schema.org/RestrictedDiet), with the
+/// label printed in the book.
+pub const DIETS: &[(&str, &str)] = &[
+    ("DiabeticDiet", "Diabetic"),
+    ("GlutenFreeDiet", "Gluten-free"),
+    ("HalalDiet", "Halal"),
+    ("HinduDiet", "Hindu"),
+    ("KosherDiet", "Kosher"),
+    ("LowCalorieDiet", "Low-calorie"),
+    ("LowFatDiet", "Low-fat"),
+    ("LowLactoseDiet", "Low-lactose"),
+    ("LowSaltDiet", "Low-salt"),
+    ("VeganDiet", "Vegan"),
+    ("VegetarianDiet", "Vegetarian"),
+];
+
+/// Reads a number, date or text as text, so `recipeYield: 4` also works.
+fn text<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
+    Ok(Option::<serde_yaml::Value>::deserialize(d)?.and_then(|v| match v {
+        serde_yaml::Value::String(s) => Some(s),
+        serde_yaml::Value::Number(n) => Some(n.to_string()),
+        serde_yaml::Value::Bool(b) => Some(b.to_string()),
+        _ => None,
+    }))
 }
 
-#[derive(Debug, Deserialize)]
-pub struct Yield {
-    pub servings: Option<u32>,
-    pub quantity: Option<f64>,
-    pub unit: Option<String>,
-}
-
-#[derive(Debug, Default, Deserialize)]
-#[serde(default)]
-pub struct Dietary {
-    pub gluten_free: bool,
-    pub lactose_free: bool,
-    pub dairy_free: bool,
-    pub egg_free: bool,
-    pub nut_free: bool,
-    pub peanut_free: bool,
-    pub soy_free: bool,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct Ingredient {
-    pub name: String,
-    pub quantity: Option<Quantity>,
-    pub unit: Option<String>,
-    #[serde(default)]
-    pub optional: bool,
-}
-
-/// `quantity: 150` or `quantity: adjust to taste`.
-#[derive(Debug, Deserialize)]
-#[serde(untagged)]
-pub enum Quantity {
-    Number(f64),
-    Text(String),
+/// Minutes in an ISO 8601 duration such as `PT45M`, `PT1H30M` or `P1DT2H`.
+fn minutes(duration: &str) -> Option<u32> {
+    let rest = duration.trim().strip_prefix('P')?;
+    let (days, time) = rest.split_once('T').unwrap_or((rest, ""));
+    let mut total = 0;
+    for (part, units) in [(days, &[('D', 24 * 60)][..]), (time, &[('H', 60), ('M', 1), ('S', 0)][..])] {
+        let mut number = String::new();
+        for c in part.chars() {
+            if c.is_ascii_digit() {
+                number.push(c);
+            } else {
+                let &(_, factor) = units.iter().find(|(u, _)| *u == c)?;
+                total += number.parse::<u32>().ok()? * factor;
+                number.clear();
+            }
+        }
+        if !number.is_empty() {
+            return None;
+        }
+    }
+    Some(total)
 }
 
 #[derive(Debug)]
@@ -113,43 +134,53 @@ pub fn recipe_files(dir: &Path) -> Result<Vec<PathBuf>> {
     Ok(files)
 }
 
-/// Loads every recipe under `dir`, in path order. A recipe is known by its
-/// file name (e.g. `tzatziki`), so two files with the same name are a warning.
+/// Loads every recipe under `dir`, in path order. The folder a file is in
+/// is its chapter. A recipe is known by its file name (e.g. `tzatziki`), so
+/// two files with the same name are a warning.
 pub fn load_dir(dir: &Path) -> Result<Vec<Recipe>> {
     let mut recipes = Vec::new();
-    for path in recipe_files(dir)? {
-        let recipe = load_file(&path).with_context(|| format!("in {}", path.display()))?;
-        // The front matter decides the chapter; a different folder is only a warning.
-        let folder = path.parent().filter(|p| *p != dir).and_then(|p| p.file_name());
-        if let Some(folder) = folder
-            && folder.to_string_lossy() != recipe.chapter
-        {
-            eprintln!(
-                "warning: {} has chapter '{}' but is in folder '{}'",
-                path.display(),
-                recipe.chapter,
-                folder.to_string_lossy()
-            );
-        }
-        recipes.push((path, recipe));
-    }
     let mut seen = std::collections::HashMap::new();
-    for (path, _) in &recipes {
-        if let Some(first) = seen.insert(path.file_stem(), path) {
+    for path in recipe_files(dir)? {
+        let mut recipe = load_file(&path).with_context(|| format!("in {}", path.display()))?;
+        let Some(folder) = path.parent().filter(|p| *p != dir).and_then(|p| p.file_name()) else {
+            bail!("{} is not in a chapter folder, e.g. {}/dinner/", path.display(), dir.display());
+        };
+        recipe.chapter = folder.to_string_lossy().to_lowercase();
+        recipe.file = path.file_stem().unwrap_or_default().to_string_lossy().into_owned();
+        if let Some(first) = seen.insert(recipe.file.clone(), path.clone()) {
             eprintln!("warning: {} and {} have the same file name", first.display(), path.display());
         }
+        recipes.push(recipe);
     }
-    Ok(recipes.into_iter().map(|(_, r)| r).collect())
+    Ok(recipes)
 }
 
 pub fn load_file(path: &Path) -> Result<Recipe> {
     let text = std::fs::read_to_string(path)?;
     let (front, body) = split_front_matter(&text)?;
     let mut recipe: Recipe = serde_yaml::from_str(front).context("invalid front matter")?;
-    recipe.chapter = recipe.chapter.trim().to_lowercase();
-    recipe.category = recipe.category.map(|c| c.trim().to_lowercase()).filter(|c| !c.is_empty());
-    if recipe.chapter.is_empty() {
-        bail!("'chapter' in the front matter is empty");
+    let clean = |s: Option<String>| s.map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+    recipe.recipe_category = clean(recipe.recipe_category).map(|c| c.to_lowercase());
+    recipe.recipe_cuisine = clean(recipe.recipe_cuisine);
+    recipe.author = clean(recipe.author);
+    recipe.image = clean(recipe.image);
+    recipe.total_time = clean(recipe.total_time);
+    recipe.recipe_yield = clean(recipe.recipe_yield);
+    if recipe.name.trim().is_empty() {
+        bail!("'name' in the front matter is empty");
+    }
+    if let Some(t) = &recipe.total_time {
+        recipe.minutes = Some(minutes(t).with_context(|| {
+            format!("totalTime '{t}' is not an ISO 8601 duration such as PT30M or PT1H30M")
+        })?);
+    }
+    for diet in &mut recipe.suitable_for_diet {
+        let name = diet.trim().trim_start_matches("https://schema.org/").trim_start_matches("http://schema.org/");
+        if !DIETS.iter().any(|(d, _)| *d == name) {
+            let known: Vec<_> = DIETS.iter().map(|(d, _)| *d).collect();
+            bail!("unknown diet '{diet}' in suitableForDiet; use one of {}", known.join(", "));
+        }
+        *diet = name.to_string();
     }
     recipe.sections = parse_body(body);
     Ok(recipe)

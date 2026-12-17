@@ -1,50 +1,30 @@
 ---
-title: lemonade
-chapter: drinks
-category: soft drinks
-cuisine: american
-created: 2026-12-16
-modified: 2026-12-16
+name: lemonade
+author: Hugo van Kessel
+recipeCategory: soft drinks
+recipeCuisine: american
+dateCreated: 2026-12-16
+dateModified: 2026-12-16
 image:
 
-equipment:
+tool:
   - small pan
   - citrus juicer
   - jug
 
-time:
-  value: 15
-  unit: minutes
+totalTime: PT15M
+recipeYield: 6 servings (1.5 l)
 
-yield:
-  servings: 6
-  quantity: 1.5
-  unit: l
+suitableForDiet:
+  - GlutenFreeDiet
+  - LowLactoseDiet
 
-dietary_restrictions:
-  gluten_free: true
-  lactose_free: true
-  dairy_free: true
-  egg_free: true
-  nut_free: true
-  peanut_free: true
-  soy_free: true
-
-ingredients:
-  - name: lemons
-    quantity: 6
-  - name: sugar
-    quantity: 150
-    unit: g
-  - name: water
-    quantity: 1.25
-    unit: l
-  - name: mint
-    quantity: 6
-    unit: sprig
-    optional: true
-  - name: ice
-    quantity: adjust to taste
+recipeIngredient:
+  - 6 lemons
+  - 150 g sugar
+  - 1.25 l water
+  - 6 sprigs mint (optional)
+  - Ice (adjust to taste)
 ---
 
 # Lemonade
