@@ -4,6 +4,16 @@
 
 ## How to use
 
-Every entry in the table of contents is clickable: the chapters in the main table of contents, and the individual recipes in each chapter's table of contents.
+The cookbook is divided into chapters, such as Breakfast, Lunch and Dinner. It opens with a main table of contents listing the chapters, and each chapter starts with its own table of contents listing its recipes.
 
-On a recipe page, click the chapter number at the top left of the page to go back to the main table of contents, or click the chapter name at the top right to go back to that chapter's table of contents.
+**Finding a recipe**
+
+1. In the main table of contents, click a chapter.
+2. In that chapter's table of contents, click a recipe.
+
+**Going back**
+
+Every recipe page has a header at the top:
+
+- Click **Chapter N** at the top left to go back to the main table of contents.
+- Click the **chapter name** at the top right to go back to that chapter's table of contents.
