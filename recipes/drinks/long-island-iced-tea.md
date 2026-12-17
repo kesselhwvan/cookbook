@@ -1,6 +1,6 @@
 ---
 name: Long Island iced tea
-author: Hugo van Kessel
+author:
 recipeCategory: cocktails
 recipeCuisine: american
 dateCreated: 2026-12-17

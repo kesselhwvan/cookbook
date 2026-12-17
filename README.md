@@ -2,9 +2,9 @@
 
 **[Download the cookbook (PDF)](https://github.com/kesselhwvan/cookbook/releases/latest/download/cookbook.pdf)** (latest version)
 
-To see what is new in each version, read the [release notes](https://github.com/kesselhwvan/cookbook/releases).
+**[Download the schema.org recipe format (JSON-LD)](https://github.com/kesselhwvan/cookbook/releases/latest/download/recipes-jsonld.zip)** (latest version)
 
-The recipes are also available as [JSON-LD files (zip)](https://github.com/kesselhwvan/cookbook/releases/latest/download/recipes-jsonld.zip) in the [schema.org/Recipe](https://schema.org/Recipe) format, which recipe apps and websites can read.
+To see what is new in each version, read the [release notes](https://github.com/kesselhwvan/cookbook/releases).
 
 ## How to use
 

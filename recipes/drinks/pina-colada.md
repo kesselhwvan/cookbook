@@ -1,6 +1,6 @@
 ---
 name: pina colada
-author: Hugo van Kessel
+author:
 recipeCategory: cocktails
 recipeCuisine: puerto rican
 dateCreated: 2026-12-16

@@ -1,6 +1,6 @@
 ---
 name: caipirinha
-author: Hugo van Kessel
+author:
 recipeCategory: cocktails
 recipeCuisine: brazilian
 dateCreated: 2026-12-16

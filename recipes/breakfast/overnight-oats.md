@@ -1,6 +1,6 @@
 ---
 name: overnight oats
-author: Hugo van Kessel
+author:
 recipeCategory: breakfast
 recipeCuisine: swiss
 dateCreated: 2026-12-16

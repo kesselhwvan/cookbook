@@ -1,6 +1,6 @@
 ---
 name: hugo
-author: Hugo van Kessel
+author:
 recipeCategory: cocktails
 recipeCuisine: italian
 dateCreated: 2026-12-17

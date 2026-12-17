@@ -1,6 +1,6 @@
 ---
 name: chocolate mousse
-author: Hugo van Kessel
+author:
 recipeCategory: desserts
 recipeCuisine: french
 dateCreated: 2026-12-16
