@@ -5,6 +5,7 @@ use anyhow::Result;
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
+
 mod book;
 mod commands;
 mod format;
@@ -29,10 +30,16 @@ enum Command {
     List,
     /// Show one recipe
     Show { name: String },
-    /// Export all recipes to one PDF
-    Pdf {
+    /// Build the cookbook PDF from all recipes
+    Book {
         /// Output file
         #[arg(short, long, default_value = "cookbook.pdf")]
+        output: PathBuf,
+    },
+    /// Build a PDF of the recipes in the drafts folder, to review them
+    Drafts {
+        /// Output file
+        #[arg(short, long, default_value = "drafts.pdf")]
         output: PathBuf,
     },
     /// Export every recipe as a schema.org JSON-LD file
@@ -49,7 +56,8 @@ fn main() -> Result<()> {
     match cli.command {
         Command::List => commands::list_recipes(&cli.recipes),
         Command::Show { name } => commands::show_recipe(&cli.recipes, &name),
-        Command::Pdf { output } => commands::export_pdf(&cli.recipes, &output),
+        Command::Book { output } => commands::export_pdf(&cli.recipes, &output),
+        Command::Drafts { output } => commands::export_pdf(&cli.recipes.join(source::DRAFTS_FOLDER), &output),
         Command::Jsonld { output } => commands::export_jsonld(&cli.recipes, &output),
     }
 }

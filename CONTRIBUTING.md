@@ -21,7 +21,7 @@ Recipes are sorted automatically by category and title, so their order in the bo
 To see all drafts as a PDF of their own:
 
 ```bash
-cargo run -- -r recipes/drafts pdf -o drafts.pdf
+cargo run -- drafts  # build drafts.pdf
 ```
 
 ## Development
@@ -42,11 +42,12 @@ cd cookbook
 ### Building the book locally
 
 ```bash
-cargo run -- pdf                            # build cookbook.pdf in this folder
-cargo run -- pdf -o ~/Desktop/cookbook.pdf  # build the PDF somewhere else
+cargo run -- book                           # build cookbook.pdf in this folder
+cargo run -- book -o ~/Desktop/cookbook.pdf # build the PDF somewhere else
+cargo run -- drafts                         # build drafts.pdf from recipes/drafts/
 cargo run -- list                           # list all recipes
 cargo run -- show red-lentil-soup           # show one recipe, by file name
-cargo run -- -r my-test-recipes pdf         # use another recipe folder
+cargo run -- -r my-test-recipes book        # use another recipe folder
 cargo run -- jsonld                         # write one schema.org JSON-LD file per recipe to jsonld/
 ```
 
@@ -81,7 +82,7 @@ Each release commits and tags the new version. A GitHub workflow then builds the
 
 - `recipes/`: one folder per chapter with the Markdown recipes. `recipes/template/` holds the template and `recipes/drafts/` the recipes still to review; both are left out of the book.
 - `src/main.rs`: the command-line interface.
-- `src/commands.rs`: the `list`, `show`, `pdf` and `jsonld` commands.
+- `src/commands.rs`: the `list`, `show`, `book`, `drafts` and `jsonld` commands.
 - `src/source.rs`: reads and parses the recipe files.
 - `src/format.rs`: turns a recipe into formatted text.
 - `src/jsonld.rs`: turns a recipe into schema.org JSON-LD.

@@ -115,7 +115,8 @@ pub enum Block {
 
 /// Folders that are not part of the book: the recipe template, and drafts
 /// that still need to be reviewed before they move to a chapter folder.
-const SKIPPED_FOLDERS: &[&str] = &["template", "drafts"];
+pub const DRAFTS_FOLDER: &str = "drafts";
+const SKIPPED_FOLDERS: &[&str] = &["template", DRAFTS_FOLDER];
 
 /// Every recipe file under `dir`, searched recursively and sorted by path.
 /// The template and drafts folders are skipped.
