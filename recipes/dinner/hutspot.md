@@ -22,9 +22,9 @@ suitableForDiet:
 
 recipeIngredient:
   - 1 kg floury potatoes, peeled and cut into even pieces
-  - 600 to 750 g winter carrots, peeled and sliced or cut into pieces
-  - 400 to 500 g onions, chopped or cut into half rings
-  - 50 to 75 g unsalted butter, divided between frying and mashing
+  - 750 g winter carrots, peeled and sliced or cut into pieces
+  - 500 g onions, chopped or cut into half rings
+  - 75 g unsalted butter, divided between frying and mashing
   - 100 ml semi-skimmed milk, or a splash of cooking liquid or stock
   - 1/2 tsp ground nutmeg
   - Salt and black pepper (adjust to taste)
