@@ -6,7 +6,7 @@
 
 Wat er in elke versie nieuw is, lees je in de [release notes](https://github.com/kesselhwvan/cookbook/releases).
 
-## Zo gebruik je het
+## Instructies
 
 Het kookboek is verdeeld in hoofdstukken, zoals Ontbijt, Lunch en Diner. Het begint met een inhoudsopgave van alle hoofdstukken, en elk hoofdstuk begint met een eigen inhoudsopgave van de recepten.
 
