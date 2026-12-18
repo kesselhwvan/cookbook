@@ -78,6 +78,7 @@ fn document(b: &Book, pages: &Pages, bar: &ProgressBar) -> Result<(genpdf::Docum
         page: 0,
         chapter_pages: vec![None; b.chapters.len()],
         recipe_pages: b.chapters.iter().map(|c| vec![None; c.docs.len()]).collect(),
+        group_marks: b.chapters.iter().map(|c| vec![None; c.groups.len()]).collect(),
         contents_page: None,
         bottom: PAGE_HEIGHT - MARGIN,
         links: Vec::new(),
@@ -95,6 +96,11 @@ fn document(b: &Book, pages: &Pages, bar: &ProgressBar) -> Result<(genpdf::Docum
             .iter()
             .map(|c| (c.number, c.title.clone(), c.color))
             .collect(),
+        groups: b
+            .chapters
+            .iter()
+            .map(|c| c.groups.iter().map(|g| g.heading.clone()).collect())
+            .collect(),
         edition: b.edition.clone(),
     });
 
@@ -106,10 +112,13 @@ fn document(b: &Book, pages: &Pages, bar: &ProgressBar) -> Result<(genpdf::Docum
     for (i, chapter) in b.chapters.iter().enumerate() {
         pdf.push(NextPage(state.clone(), PageKind::Opening(i)));
         pdf.push(elements::PageBreak::new());
-        pdf.push(NextPage(state.clone(), PageKind::Recipe(i)));
+        pdf.push(NextPage(state.clone(), PageKind::Recipe(i, None)));
         pdf.push(elements::PageBreak::new());
         contents::chapter(&mut pdf, i, chapter, &pages.recipes[i], &state)?;
         for (j, doc) in chapter.docs.iter().enumerate() {
+            // The group with a heading this recipe belongs to, for the header.
+            let group = chapter.groups.iter().position(|g| g.heading.is_some() && g.docs.contains(&j));
+            pdf.push(NextPage(state.clone(), PageKind::Recipe(i, group)));
             pdf.push(elements::PageBreak::new());
             pdf.push(MarkRecipe(state.clone(), i, j, bar.clone()));
             recipe(&mut pdf, doc);
