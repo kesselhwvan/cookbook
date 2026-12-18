@@ -16,7 +16,13 @@ Recipes are sorted automatically by category and title, so their order in the bo
 
 ## Reviewing drafts
 
-`recipes/drafts/` holds recipes that are written but not yet reviewed. They are left out of the book. To accept one, check it, fill in `author:`, and move the file into its chapter folder.
+`recipes/drafts/` holds recipes that are written but not yet reviewed, in the same chapter folders as the book, for example `recipes/drafts/soups/`. They are left out of the book. To accept one, check it, fill in `author:`, and move the file to the same chapter folder in `recipes/`.
+
+To see all drafts as a PDF of their own:
+
+```bash
+cargo run -- -r recipes/drafts pdf -o drafts.pdf
+```
 
 ## Development
 
