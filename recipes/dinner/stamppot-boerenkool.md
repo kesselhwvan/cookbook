@@ -22,7 +22,7 @@ recipeIngredient:
   - 600 g kale (boerenkool), cut
   - 100 ml milk
   - 2 tbsp mustard, mild or hot (adjust to taste)
-  - 150 g bacon strips (spekreepjes)
+  - 300 g smoked bacon strips (gerookte spekreepjes)
   - 1 smoked sausage (Gelderse rookworst, e.g. Unox)
   - Salt and pepper (adjust to taste)
   - Silverskin onions (zilveruitjes), to serve (optional)
