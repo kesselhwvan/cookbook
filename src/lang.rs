@@ -9,7 +9,6 @@ pub struct Lang {
     pub title: &'static str,
     /// File name of the PDF.
     pub file: &'static str,
-    pub version: &'static str,
     pub contents: &'static str,
     pub recipes: &'static str,
     pub chapter: &'static str,
@@ -49,7 +48,6 @@ pub const ENGLISH: Lang = Lang {
     code: "en",
     title: "Cookbook",
     file: "cookbook.pdf",
-    version: "Version",
     contents: "Contents",
     recipes: "Recipes",
     chapter: "Chapter",
@@ -84,7 +82,6 @@ pub const DUTCH: Lang = Lang {
     code: "nl",
     title: "Kookboek",
     file: "kookboek.pdf",
-    version: "Versie",
     contents: "Inhoud",
     recipes: "Recepten",
     chapter: "Hoofdstuk",

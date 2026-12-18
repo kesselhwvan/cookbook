@@ -112,7 +112,8 @@ pub fn build(recipes: &[Recipe], lang: &'static Lang) -> Book {
     Book {
         lang,
         chapters,
-        edition: format!("{}  ·  {} {}", month_year(lang), lang.version, env!("CARGO_PKG_VERSION")),
+        // "Version" in both languages, so the editions match.
+        edition: format!("{}  ·  Version {}", month_year(lang), env!("CARGO_PKG_VERSION")),
     }
 }
 
