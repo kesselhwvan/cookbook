@@ -5,4 +5,4 @@
 # the tag starts .github/workflows/release.yml, which publishes the PDF.
 allow-branch = ["main"]
 pre-release-commit-message = "Release {{version}}"
-tag-message = "Cookbook {{version}}"
+tag-message = "Kookboek {{version}}"

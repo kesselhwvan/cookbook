@@ -10,17 +10,17 @@ pub const AUTHOR: &str = "Hugo van Kessel";
 /// Chapter order. Chapters not listed here go before `basics` (which stays
 /// last), in alphabetical order.
 const ORDER: &[&str] = &[
-    "breakfast",
+    "ontbijt",
     "lunch",
-    "dinner",
+    "diner",
     "desserts",
-    "salads",
-    "soups",
-    "drinks",
-    "baking",
-    "sauces-dressings-dips",
+    "salades",
+    "soepen",
+    "dranken",
+    "bakken",
+    "sauzen-dressings-dips",
 ];
-const LAST: &str = "basics";
+const LAST: &str = "basisrecepten";
 
 /// Light colours for the chapter bars.
 pub const PALETTE: &[(u8, u8, u8)] = &[
@@ -39,16 +39,16 @@ pub const PALETTE: &[(u8, u8, u8)] = &[
 /// Chapters with a colour of their own (index into `PALETTE`). Any other
 /// chapter gets the next palette colour that no chapter uses yet.
 const CHAPTER_COLORS: &[(&str, usize)] = &[
-    ("breakfast", 0),
+    ("ontbijt", 0),
     ("lunch", 8),
-    ("dinner", 2),
-    ("sauces-dressings-dips", 6),
-    ("baking", 9),
+    ("diner", 2),
+    ("sauzen-dressings-dips", 6),
+    ("bakken", 9),
     ("desserts", 4),
-    ("soups", 1),
-    ("drinks", 7),
-    ("salads", 3),
-    ("basics", 5),
+    ("soepen", 1),
+    ("dranken", 7),
+    ("salades", 3),
+    ("basisrecepten", 5),
 ];
 
 

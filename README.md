@@ -1,25 +1,24 @@
-# Cookbook 🧑‍🍳
+# Kookboek 🧑‍🍳
 
-🇳🇱 **[Download het kookboek (PDF)](https://github.com/kesselhwvan/cookbook/releases/latest/download/kookboek.pdf)** (nieuwste versie)
+**[Download het kookboek (PDF)](https://github.com/kesselhwvan/cookbook/releases/latest/download/kookboek.pdf)** (nieuwste versie)
 
-🇬🇧 **[Download the cookbook (PDF)](https://github.com/kesselhwvan/cookbook/releases/latest/download/cookbook.pdf)** (latest version)
+**[Download de recepten in het schema.org-formaat (JSON-LD)](https://github.com/kesselhwvan/cookbook/releases/latest/download/recepten-jsonld.zip)** (nieuwste versie)
 
-**[Download the schema.org recipe format (JSON-LD)](https://github.com/kesselhwvan/cookbook/releases/latest/download/recipes-jsonld.zip)** (latest version)
+Wat er in elke versie nieuw is, lees je in de [release notes](https://github.com/kesselhwvan/cookbook/releases).
 
-To see what is new in each version, read the [release notes](https://github.com/kesselhwvan/cookbook/releases).
+## Zo gebruik je het
 
-## How to use
+Het kookboek is verdeeld in hoofdstukken, zoals Ontbijt, Lunch en Diner. Het begint met een inhoudsopgave van alle hoofdstukken, en elk hoofdstuk begint met een eigen inhoudsopgave van de recepten.
 
-The cookbook is divided into chapters, such as Breakfast, Lunch and Dinner. It opens with a main table of contents listing the chapters, and each chapter starts with its own table of contents listing its recipes.
+**Een recept vinden**
 
-**Finding a recipe**
+1. Klik in de inhoudsopgave op een hoofdstuk.
+2. Klik in de inhoudsopgave van dat hoofdstuk op een recept. Bovenaan staan de onderdelen van het hoofdstuk, zoals Cocktails en Smoothies; klik erop om er meteen naartoe te gaan.
 
-1. In the main table of contents, click a chapter.
-2. In that chapter's table of contents, click a recipe.
+**Terug navigeren**
 
-**Going back**
+Elke receptpagina heeft bovenaan een kopregel:
 
-Every recipe page has a header at the top:
-
-- Click **Chapter N** at the top left to go back to the main table of contents.
-- Click the **chapter name** at the top right to go back to that chapter's table of contents.
+- Klik linksboven op **Hoofdstuk N** om terug te gaan naar de inhoudsopgave.
+- Klik rechtsboven op de **naam van het hoofdstuk** om terug te gaan naar de inhoudsopgave van dat hoofdstuk.
+- Klik rechtsboven op het **onderdeel**, zoals Smoothies, om terug te gaan naar dat onderdeel in de inhoudsopgave van het hoofdstuk.
