@@ -87,6 +87,6 @@ Each release commits and tags the new version. A GitHub workflow then builds the
 - `src/format.rs`: turns a recipe into formatted text.
 - `src/jsonld.rs`: turns a recipe into schema.org JSON-LD.
 - `src/book.rs`: groups the recipes into chapters, in a fixed chapter order.
-- `src/pdf/`: renders the PDF, including the front page, tables of contents, links and file size reduction. `sky.rs` draws the front page and `scenes.rs` the landscapes on the chapter pages, with the tools in `draw.rs`.
+- `src/pdf/`: renders the PDF, including the front page, tables of contents, links and file size reduction. `sky.rs` draws the front page and `scenes/` the landscapes on the chapter pages (one file per landscape, shared parts in `parts.rs`), with the tools in `draw.rs`.
 - `fonts/`: the Inter font, under the SIL Open Font License.
 - `release.toml`: settings for cargo-release.
