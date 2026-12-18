@@ -122,6 +122,7 @@ pub(super) struct Chrome {
     /// Group headings per chapter, e.g. `Some("Smoothies")`.
     pub(super) groups: Vec<Vec<Option<String>>>,
     pub(super) edition: String,
+    pub(super) lang: &'static crate::lang::Lang,
 }
 
 impl Chrome {
@@ -153,7 +154,7 @@ impl genpdf::PageDecorator for Chrome {
                 let title = base.bold().with_font_size(40);
                 let author = base.with_font_size(18);
                 let edition = base.with_font_size(11).with_color(GREY);
-                self.centered(ctx, &area, 75.0, title, book::TITLE);
+                self.centered(ctx, &area, 75.0, title, self.lang.title);
                 self.centered(ctx, &area, 98.0, author, book::AUTHOR);
                 self.centered(ctx, &area, 130.0, edition, &self.edition);
                 // The sun and birds behind the text are drawn in sky.rs.
@@ -173,7 +174,7 @@ impl genpdf::PageDecorator for Chrome {
                     &ctx.font_cache,
                     Position::new(left, 110),
                     base.with_font_size(14).with_color(GREY),
-                    format!("Chapter {number}"),
+                    format!("{} {number}", self.lang.chapter),
                 );
                 // 36 pt, or smaller if a long title would run off the page.
                 let room = Mm::from(PAGE_WIDTH - left - MARGIN);
@@ -199,7 +200,7 @@ impl genpdf::PageDecorator for Chrome {
                 // rule below. "Chapter 7" links to the main contents, the
                 // chapter title to the chapter's contents, and the group to
                 // its heading there. Recipes without a group show the title only.
-                let label = format!("Chapter {number}");
+                let label = format!("{} {number}", self.lang.chapter);
                 let _ = area.print_str(&ctx.font_cache, Position::new(0, 0), small, &label);
                 let width = |s: &str| f64::from(small.str_width(&ctx.font_cache, s));
                 let h = f64::from(line);

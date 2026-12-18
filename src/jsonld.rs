@@ -3,10 +3,11 @@
 //! Variations sections have no schema.org property and are left out.
 
 use crate::format::capitalize;
+use crate::lang::Lang;
 use crate::source::{Block, Recipe};
 use serde_json::{Map, Value, json};
 
-pub fn to_jsonld(r: &Recipe) -> Value {
+pub fn to_jsonld(r: &Recipe, lang: &Lang) -> Value {
     let mut m = Map::new();
     let mut put = |key: &str, value: Value| {
         m.insert(key.to_string(), value);
@@ -14,10 +15,11 @@ pub fn to_jsonld(r: &Recipe) -> Value {
     put("@context", json!("https://schema.org"));
     put("@type", json!("Recipe"));
     put("name", json!(capitalize(&r.name)));
+    put("inLanguage", json!(lang.code));
     if let Some(a) = &r.author {
         put("author", json!({ "@type": "Person", "name": a }));
     }
-    if let Some(d) = section_text(r, "description").first() {
+    if let Some(d) = section_text(r, lang.description).first() {
         put("description", json!(d));
     }
     if let Some(i) = &r.image {
@@ -29,8 +31,8 @@ pub fn to_jsonld(r: &Recipe) -> Value {
     if let Some(d) = &r.date_modified {
         put("dateModified", json!(d));
     }
-    let category = r.recipe_category.as_deref().unwrap_or(&r.chapter);
-    put("recipeCategory", json!(capitalize(category)));
+    let category = r.recipe_category.clone().unwrap_or_else(|| lang.chapter_title(&r.chapter));
+    put("recipeCategory", json!(capitalize(&category)));
     if let Some(c) = &r.recipe_cuisine {
         put("recipeCuisine", json!(capitalize(c)));
     }
@@ -49,7 +51,7 @@ pub fn to_jsonld(r: &Recipe) -> Value {
         put("tool", json!(tools));
     }
     put("recipeIngredient", json!(r.recipe_ingredient));
-    let steps: Vec<Value> = section_text(r, "instructions")
+    let steps: Vec<Value> = section_text(r, lang.instructions)
         .iter()
         .map(|s| json!({ "@type": "HowToStep", "text": s }))
         .collect();

@@ -9,11 +9,11 @@ use anyhow::Result;
 use genpdf::{Element, Mm, Position, RenderResult, Size, elements, fonts, render, style};
 
 pub(super) fn main(pdf: &mut genpdf::Document, b: &Book, pages: &[Option<usize>], state: &Shared) -> Result<()> {
-    pdf.push(elements::Paragraph::new("Contents").styled(style::Style::new().bold().with_font_size(24)));
+    pdf.push(elements::Paragraph::new(b.lang.contents).styled(style::Style::new().bold().with_font_size(24)));
     pdf.push(elements::Break::new(1.5));
     for (i, (chapter, page)) in b.chapters.iter().zip(pages).enumerate() {
         pdf.push(ContentsLine {
-            label: format!("Chapter {}:", chapter.number),
+            label: format!("{} {}:", b.lang.chapter, chapter.number),
             title: chapter.title.clone(),
             page: page.map(|p| p.to_string()).unwrap_or_default(),
             font_size: 14,
@@ -35,8 +35,9 @@ pub(super) fn chapter(
     chapter: &Chapter,
     pages: &[Option<usize>],
     state: &Shared,
+    lang: &crate::lang::Lang,
 ) -> Result<()> {
-    pdf.push(elements::Paragraph::new("Recipes").styled(style::Style::new().bold().with_font_size(18)));
+    pdf.push(elements::Paragraph::new(lang.recipes).styled(style::Style::new().bold().with_font_size(18)));
     pdf.push(elements::Break::new(0.5));
     // Links to the group headings, e.g. "Cocktails · Smoothies · Soft drinks".
     let headings: Vec<(usize, String)> = (chapter.groups.iter().enumerate())
