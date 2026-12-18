@@ -126,11 +126,10 @@ impl Element for Columns {
                     let (cell, _) = cell(col, y);
                     let style = base.with_font_size(COLUMN_FONT_SIZE).bold();
                     cell.print_str(&ctx.font_cache, Position::default(), style, text)?;
-                    // Remember where the heading is, for links that jump to it.
+                    // Remember the page of the heading, for links that jump to it.
                     let mut state = self.state.borrow_mut();
-                    let top = state.bottom - f64::from(cell.size().height);
                     let page = state.page;
-                    state.group_marks[self.chapter][*g].get_or_insert((page, top));
+                    state.group_marks[self.chapter][*g].get_or_insert(page);
                 }
                 Entry::Line(line) => {
                     if y + 1.0 > rows {

@@ -30,9 +30,8 @@ pub(super) struct State {
     pub(super) recipe_pages: Vec<Vec<Option<usize>>>,
     /// Physical page of the main contents.
     pub(super) contents_page: Option<usize>,
-    /// Where each group heading sits in its chapter's contents, per chapter:
-    /// physical page and distance from the top of the page in mm.
-    pub(super) group_marks: Vec<Vec<Option<(usize, f64)>>>,
+    /// Physical page of each group heading in its chapter's contents, per chapter.
+    pub(super) group_marks: Vec<Vec<Option<usize>>>,
     /// Distance from the top of the page to the bottom of the current
     /// page's content area, in mm. Elements get an area that reaches down
     /// to here, which gives their position on the page.

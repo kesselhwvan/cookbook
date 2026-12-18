@@ -13,15 +13,12 @@ pub(super) fn add(doc: &mut lopdf::Document, state: &State) -> Result<()> {
     let pt = |mm: f64| Object::Real(mm * 72.0 / 25.4);
 
     for link in &state.links {
-        // A page, and for a group heading also how far down the page it is.
-        let (target, top) = match link.target {
-            Target::Contents => (state.contents_page, None),
-            Target::ChapterContents(i) => (state.chapter_pages[i].map(|p| p + 1), None),
-            Target::Recipe(i, j) => (state.recipe_pages[i][j], None),
-            Target::Group(i, g) => match state.group_marks[i][g] {
-                Some((page, y)) => (Some(page), Some(y)),
-                None => (None, None),
-            },
+        let target = match link.target {
+            Target::Contents => state.contents_page,
+            Target::ChapterContents(i) => state.chapter_pages[i].map(|p| p + 1),
+            Target::Recipe(i, j) => state.recipe_pages[i][j],
+            // The contents page the group heading is on.
+            Target::Group(i, g) => state.group_marks[i][g],
         };
         let (Some(&target), Some(&page)) = (
             target.and_then(|t| pages.get(&(t as u32))),
@@ -30,11 +27,6 @@ pub(super) fn add(doc: &mut lopdf::Document, state: &State) -> Result<()> {
             continue;
         };
         let (x0, y0, x1, y1) = link.rect;
-        // The whole page, or the full width from just above the heading.
-        let destination: Vec<Object> = match top {
-            None => vec![target.into(), "Fit".into()],
-            Some(y) => vec![target.into(), "FitH".into(), pt(PAGE_HEIGHT - y + 4.0)],
-        };
         // A GoTo action rather than a plain /Dest: more viewers (phone apps,
         // in-app previews) follow it. /F 4 marks the link as printable,
         // which some viewers require before they show it at all.
@@ -48,7 +40,7 @@ pub(super) fn add(doc: &mut lopdf::Document, state: &State) -> Result<()> {
             "A" => dictionary! {
                 "Type" => "Action",
                 "S" => "GoTo",
-                "D" => destination,
+                "D" => vec![target.into(), "Fit".into()],
             },
         });
         let page = doc.get_object_mut(page)?.as_dict_mut()?;
