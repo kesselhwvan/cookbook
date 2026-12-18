@@ -53,6 +53,8 @@ const CHAPTER_COLORS: &[(&str, usize)] = &[
 
 
 pub struct Chapter {
+    /// Folder name, e.g. `soepen`.
+    pub slug: String,
     pub number: usize,
     pub title: String,
     pub color: (u8, u8, u8),
@@ -100,6 +102,7 @@ pub fn build(recipes: &[Recipe], lang: &'static Lang) -> Book {
             let title = lang.chapter_title(slug);
             let (docs, groups) = group(recipes.iter().filter(|r| r.chapter == *slug), &title, lang);
             Chapter {
+                slug: slug.to_string(),
                 number: i + 1,
                 title,
                 color: PALETTE[fixed(slug).unwrap_or_else(|| free.next().unwrap())],

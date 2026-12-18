@@ -2,7 +2,7 @@
 //! everything outside the flowing text: front page, chapter bars, running
 //! headers and page numbers.
 
-use super::{BAR_SHARE, GREY, HEADER_MARGIN, MARGIN, PAGE_HEIGHT, PAGE_WIDTH, fill};
+use super::{GREY, HEADER_MARGIN, MARGIN, PAGE_HEIGHT, PAGE_WIDTH};
 use crate::book;
 use genpdf::{Element, Mm, Position, RenderResult, render, style};
 use std::cell::RefCell;
@@ -166,28 +166,18 @@ impl genpdf::PageDecorator for Chrome {
             }
             PageKind::Opening(i) => {
                 state.chapter_pages[i].get_or_insert(page);
-                let (number, title, rgb) = &self.chapters[i];
-                let width = PAGE_WIDTH * BAR_SHARE;
-                fill(&area, 0.0, 0.0, width, PAGE_HEIGHT, *rgb);
-                let left = width + 15.0;
-                let _ = area.print_str(
-                    &ctx.font_cache,
-                    Position::new(left, 110),
-                    base.with_font_size(14).with_color(GREY),
-                    format!("{} {number}", self.lang.chapter),
-                );
-                // 36 pt, or smaller if a long title would run off the page.
-                let room = Mm::from(PAGE_WIDTH - left - MARGIN);
-                let mut size = 36;
-                while size > 20 && base.bold().with_font_size(size).str_width(&ctx.font_cache, title) > room {
+                let (number, title, _) = &self.chapters[i];
+                // Centred like the front page title, on white well above the
+                // landscape in the lower half (drawn in scenes.rs).
+                let label = base.with_font_size(16).with_color(style::Color::Rgb(80, 80, 80));
+                self.centered(ctx, &area, 64.0, label, &format!("{} {number}", self.lang.chapter));
+                // 40 pt, or smaller if a long title would run off the page.
+                let room = Mm::from(PAGE_WIDTH - 2.0 * MARGIN);
+                let mut size = 40;
+                while size > 24 && base.bold().with_font_size(size).str_width(&ctx.font_cache, title) > room {
                     size -= 1;
                 }
-                let _ = area.print_str(
-                    &ctx.font_cache,
-                    Position::new(left, 118),
-                    base.bold().with_font_size(size),
-                    title,
-                );
+                self.centered(ctx, &area, 73.0, base.bold().with_font_size(size), title);
                 area.add_margins(MARGIN);
             }
             PageKind::Recipe(i, group) => {

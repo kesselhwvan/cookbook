@@ -1,21 +1,17 @@
 //! The front page illustration, drawn half transparent: a sun at the top
 //! right, a flock of birds at the top left, and below the middle of the page
 //! a view from the Dutch dunes over the beach and the North Sea.
-//!
-//! genpdf cannot draw curves or transparency, so the shapes are written as
-//! vector paths into the first page of the finished PDF.
 
-use super::PAGE_HEIGHT;
+use super::draw::{Pen, Point, Random, Rgb, arc, below, underlay};
+use super::{PAGE_HEIGHT, PAGE_WIDTH};
 use anyhow::Result;
 use std::f64::consts::PI;
-use std::fmt::Write;
 
 /// Opacity of the sun and birds, 0 to 1.
 const OPACITY: f64 = 0.5;
 /// Strength of the landscape colours, 0 (white) to 1 (full colour).
 const LANDSCAPE: f64 = 0.75;
 
-type Rgb = (u8, u8, u8);
 const ORANGE: Rgb = (255, 124, 0);
 const BLUE: Rgb = (33, 70, 139);
 const SEA_FAR: Rgb = (64, 112, 150);
@@ -48,30 +44,6 @@ const BIRDS: [(f64, f64, f64); 10] = [
     (76.0, 36.0, 3.0),
     (30.0, 60.0, 3.0),
 ];
-
-type Point = (f64, f64);
-
-const PAGE_WIDTH: f64 = 210.0;
-
-/// A small deterministic random generator, so the drawing is the same in
-/// every build.
-struct Random(u64);
-
-impl Random {
-    /// A number from `lo` to `hi`.
-    fn range(&mut self, lo: f64, hi: f64) -> f64 {
-        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
-        lo + (hi - lo) * ((self.0 >> 11) as f64 / (1u64 << 53) as f64)
-    }
-}
-
-/// A band from the curve `top` down to the bottom of the page.
-fn below(top: impl Fn(f64) -> f64) -> Vec<Point> {
-    let mut points: Vec<Point> = (0..=105).map(|i| f64::from(i) * 2.0).map(|x| (x, top(x))).collect();
-    points.push((PAGE_WIDTH, PAGE_HEIGHT));
-    points.push((0.0, PAGE_HEIGHT));
-    points
-}
 
 /// The height of the front dunes at `x`: high on both sides, with a dip in
 /// the middle that opens the view to the beach.
@@ -140,58 +112,11 @@ fn dunes(pen: &mut Pen) {
     }
 }
 
-/// Points along an elliptical arc from angle `a0` to `a1` (radians, 0 is
-/// right, increasing clockwise on the page).
-fn arc((cx, cy): Point, rx: f64, ry: f64, a0: f64, a1: f64, n: usize) -> Vec<Point> {
-    (0..=n)
-        .map(|i| {
-            let a = a0 + (a1 - a0) * i as f64 / n as f64;
-            (cx + rx * a.cos(), cy + ry * a.sin())
-        })
-        .collect()
-}
-
-/// Collects PDF drawing operators. Coordinates are in mm from the top left
-/// of the page.
-/// The flag mixes every colour with white, as if drawn partly transparent.
-struct Pen(String, bool);
-
-impl Pen {
-    fn path(&mut self, points: &[Point]) {
-        let k = 72.0 / 25.4;
-        for (i, &(x, y)) in points.iter().enumerate() {
-            let op = if i == 0 { "m" } else { "l" };
-            let _ = writeln!(self.0, "{:.2} {:.2} {op}", x * k, (PAGE_HEIGHT - y) * k);
-        }
-    }
-
-    fn color(&mut self, (r, g, b): Rgb, op: &str) {
-        // Opaque layers would cover each other, so the landscape is mixed
-        // with the white page by hand instead of drawn transparent.
-        let c = |v: u8| if self.1 { 1.0 - LANDSCAPE * (1.0 - f64::from(v) / 255.0) } else { f64::from(v) / 255.0 };
-        let _ = writeln!(self.0, "{:.3} {:.3} {:.3} {op}", c(r), c(g), c(b));
-    }
-
-    fn fill(&mut self, rgb: Rgb, points: &[Point]) {
-        self.color(rgb, "rg");
-        self.path(points);
-        self.0.push_str("h f\n");
-    }
-
-    fn line(&mut self, rgb: Rgb, width: f64, points: &[Point]) {
-        self.color(rgb, "RG");
-        let _ = writeln!(self.0, "{:.2} w", width * 72.0 / 25.4);
-        self.path(points);
-        self.0.push_str("S\n");
-    }
-}
-
 /// PDF drawing operators for the whole illustration.
 fn content() -> String {
-    let mut pen = Pen(String::from("q 1 J 1 j\n"), true);
-    dunes(&mut pen);
-    pen.0.push_str("Q\nq /Fade gs 1 J 1 j\n");
-    pen.1 = false;
+    let mut land = Pen::new(Some(LANDSCAPE));
+    dunes(&mut land);
+    let mut pen = Pen { ops: land.finish() + "q /Fade gs 1 J 1 j\n", strength: None };
     pen.fill(ORANGE, &arc(SUN, SUN_RADIUS, SUN_RADIUS, 0.0, 2.0 * PI, 48));
     for k in 0..12 {
         let a = PI / 6.0 * f64::from(k);
@@ -207,41 +132,10 @@ fn content() -> String {
         pen.line(BLUE, width, &arc((x - w, y), w, h, PI * 1.1, PI * 1.9, 10));
         pen.line(BLUE, width, &arc((x + w, y), w, h, PI * 1.1, PI * 1.9, 10));
     }
-    pen.0.push_str("Q\n");
-    pen.0
+    pen.finish()
 }
 
 /// Draws the illustration on the first page, underneath its text.
 pub(super) fn add(doc: &mut lopdf::Document) -> Result<()> {
-    use lopdf::{Dictionary, Object, Stream, dictionary};
-    let Some(&page) = doc.get_pages().get(&1) else {
-        return Ok(());
-    };
-    let fade = doc.add_object(dictionary! { "Type" => "ExtGState", "ca" => OPACITY, "CA" => OPACITY });
-    let draw = doc.add_object(Stream::new(dictionary! {}, content().into_bytes()));
-
-    // The page's resources may be inline or a reference; work on a copy and
-    // store it inline.
-    let mut resources = match doc.get_object(page)?.as_dict()?.get(b"Resources") {
-        Ok(Object::Reference(id)) => doc.get_object(*id)?.as_dict()?.clone(),
-        Ok(Object::Dictionary(d)) => d.clone(),
-        _ => Dictionary::new(),
-    };
-    let mut states = match resources.get(b"ExtGState") {
-        Ok(Object::Reference(r)) => doc.get_object(*r)?.as_dict()?.clone(),
-        Ok(Object::Dictionary(d)) => d.clone(),
-        _ => Dictionary::new(),
-    };
-    states.set("Fade", fade);
-    resources.set("ExtGState", states);
-
-    let page = doc.get_object_mut(page)?.as_dict_mut()?;
-    page.set("Resources", resources);
-    // Painted first, so the text lies on top.
-    let contents = match page.get(b"Contents")? {
-        Object::Array(a) => std::iter::once(Object::from(draw)).chain(a.iter().cloned()).collect(),
-        other => vec![Object::from(draw), other.clone()],
-    };
-    page.set("Contents", contents);
-    Ok(())
+    underlay(doc, 1, content(), &[("Fade", OPACITY)], &[])
 }

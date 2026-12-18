@@ -19,8 +19,10 @@
 //! fonts and compressed streams in the finished PDF).
 
 mod contents;
+mod draw;
 mod links;
 mod pages;
+mod scenes;
 mod sky;
 mod shrink;
 
@@ -28,7 +30,7 @@ use crate::book::Book;
 use crate::format::Doc;
 use crate::source::Block;
 use anyhow::{Result, anyhow};
-use genpdf::{Element, Position, Rotation, Scale, elements, fonts, render, style};
+use genpdf::{Element, elements, fonts, style};
 use indicatif::{ProgressBar, ProgressStyle};
 use pages::{Chrome, MarkRecipe, NextPage, PageKind, Shared, State};
 use std::cell::RefCell;
@@ -41,17 +43,7 @@ const PAGE_HEIGHT: f64 = 297.0;
 const MARGIN: f64 = 20.0;
 /// Top and bottom margin of pages with a running header.
 const HEADER_MARGIN: f64 = 14.0;
-/// Share of the page width covered by the bar on chapter opening pages.
-const BAR_SHARE: f64 = 0.15;
 const GREY: style::Color = style::Color::Rgb(110, 110, 110);
-
-/// Fills a rectangle (in mm, from the top left of `area`) with one colour.
-fn fill(area: &render::Area<'_>, x: f64, y: f64, w: f64, h: f64, (r, g, b): (u8, u8, u8)) {
-    let pixel = image::DynamicImage::ImageRgb8(image::RgbImage::from_pixel(1, 1, image::Rgb([r, g, b])));
-    // At 25.4 dpi one pixel is 1 mm; the scale stretches it to w x h mm.
-    // Images are placed by their lower left corner.
-    area.add_image(&pixel, Position::new(x, y + h), Scale::new(w, h), Rotation::from_degrees(0.0), Some(25.4));
-}
 
 // Fonts are compiled into the binary, so it runs from any folder.
 fn font_family() -> Result<fonts::FontFamily<fonts::FontData>> {
@@ -223,9 +215,14 @@ pub fn render(b: &Book, output: &Path) -> Result<()> {
     bar.finish_with_message("");
 
     // genpdf cannot draw curves or links: add both to the finished PDF.
-    let mut doc = step(3, "Drawing the front page", || {
+    let mut doc = step(3, "Drawing the landscapes", || {
         let mut doc = lopdf::Document::load_mem(&bytes)?;
         sky::add(&mut doc)?;
+        let s = state.borrow();
+        let chapters: Vec<_> = (b.chapters.iter().zip(&s.chapter_pages))
+            .filter_map(|(c, page)| Some(((*page)?, c.slug.clone(), c.color)))
+            .collect();
+        scenes::add(&mut doc, &chapters)?;
         Ok(doc)
     })?;
     step(4, "Adding links", || links::add(&mut doc, &state.borrow()))?;
