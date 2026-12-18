@@ -1,5 +1,6 @@
-//! The front page illustration: a sun at the top right and a flock of
-//! birds at the top left, drawn half transparent.
+//! The front page illustration, drawn half transparent: a sun at the top
+//! right, a flock of birds at the top left, and below the middle of the page
+//! a view from the Dutch dunes over the beach and the North Sea.
 //!
 //! genpdf cannot draw curves or transparency, so the shapes are written as
 //! vector paths into the first page of the finished PDF.
@@ -9,12 +10,26 @@ use anyhow::Result;
 use std::f64::consts::PI;
 use std::fmt::Write;
 
-/// Opacity of the drawing, 0 to 1.
+/// Opacity of the sun and birds, 0 to 1.
 const OPACITY: f64 = 0.5;
+/// Strength of the landscape colours, 0 (white) to 1 (full colour).
+const LANDSCAPE: f64 = 0.75;
 
 type Rgb = (u8, u8, u8);
 const ORANGE: Rgb = (255, 124, 0);
 const BLUE: Rgb = (33, 70, 139);
+const SEA_FAR: Rgb = (64, 112, 150);
+const SEA_NEAR: Rgb = (92, 145, 172);
+const FOAM: Rgb = (236, 244, 248);
+const WET_SAND: Rgb = (205, 190, 150);
+const SAND: Rgb = (236, 214, 166);
+const DUNE_BACK: Rgb = (222, 196, 140);
+const DUNE_FRONT: Rgb = (208, 178, 118);
+const MARRAM: Rgb = (118, 136, 84);
+const MARRAM_DRY: Rgb = (170, 160, 104);
+
+/// The horizon, in mm from the top: just below the middle of the page.
+const HORIZON: f64 = 160.0;
 
 /// Sun centre and radius, in mm from the top left of the page.
 const SUN: (f64, f64) = (178.0, 42.0);
@@ -36,6 +51,95 @@ const BIRDS: [(f64, f64, f64); 10] = [
 
 type Point = (f64, f64);
 
+const PAGE_WIDTH: f64 = 210.0;
+
+/// A small deterministic random generator, so the drawing is the same in
+/// every build.
+struct Random(u64);
+
+impl Random {
+    /// A number from `lo` to `hi`.
+    fn range(&mut self, lo: f64, hi: f64) -> f64 {
+        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        lo + (hi - lo) * ((self.0 >> 11) as f64 / (1u64 << 53) as f64)
+    }
+}
+
+/// A band from the curve `top` down to the bottom of the page.
+fn below(top: impl Fn(f64) -> f64) -> Vec<Point> {
+    let mut points: Vec<Point> = (0..=105).map(|i| f64::from(i) * 2.0).map(|x| (x, top(x))).collect();
+    points.push((PAGE_WIDTH, PAGE_HEIGHT));
+    points.push((0.0, PAGE_HEIGHT));
+    points
+}
+
+/// The height of the front dunes at `x`: high on both sides, with a dip in
+/// the middle that opens the view to the beach.
+fn front_dune(x: f64) -> f64 {
+    let t = x / PAGE_WIDTH;
+    let dip = (-((t - 0.55) / 0.2).powi(2)).exp();
+    236.0 + 34.0 * dip - 6.0 * (x / 23.0).sin() - 3.0 * (x / 9.0).cos()
+}
+
+/// The sea, beach, dunes and marram grass.
+fn dunes(pen: &mut Pen) {
+    let mut rng = Random(7);
+
+    // The North Sea, darker towards the horizon.
+    pen.fill(SEA_FAR, &below(|_| HORIZON));
+    pen.fill(SEA_NEAR, &below(|x| HORIZON + 14.0 + 1.5 * (x / 17.0).sin()));
+    // Waves: short crests on the open sea, longer ones closer to the beach.
+    for row in 0..7 {
+        let y = HORIZON + 4.0 + f64::from(row) * 6.0;
+        let length = 4.0 + f64::from(row) * 2.0;
+        let mut x = rng.range(-10.0, 10.0);
+        while x < PAGE_WIDTH {
+            let (cx, cy) = (x + rng.range(0.0, 6.0), y + rng.range(-1.5, 1.5));
+            pen.line(FOAM, 0.3 + f64::from(row) * 0.08, &arc((cx, cy + length * 0.6), length / 2.0, length * 0.35, PI * 1.25, PI * 1.75, 8));
+            x += length * 2.5 + rng.range(4.0, 16.0);
+        }
+    }
+
+    // The beach: breaking waves on wet sand, then dry sand.
+    let shore = |x: f64| 206.0 + 2.0 * (x / 13.0).sin() + 1.2 * (x / 5.0).cos();
+    pen.fill(WET_SAND, &below(shore));
+    pen.fill(FOAM, &below(|x| shore(x) - 0.6 - 0.6 * (x / 3.0).sin().abs()));
+    pen.fill(WET_SAND, &below(|x| shore(x) + 1.0));
+    pen.line(FOAM, 0.4, &(0..=105).map(|i| f64::from(i) * 2.0).map(|x| (x, shore(x) - 5.0 + 0.8 * (x / 4.0).sin())).collect::<Vec<_>>());
+    pen.fill(SAND, &below(|x| shore(x) + 6.0 + 1.5 * (x / 21.0).sin()));
+
+    // Two rows of dunes, the front one with a dip in the middle.
+    let back = |x: f64| 226.0 - 7.0 * (x / 31.0 + 1.0).sin().max(-0.2) - 3.0 * (x / 11.0).sin();
+    pen.fill(DUNE_BACK, &below(back));
+    pen.fill(DUNE_FRONT, &below(front_dune));
+
+    // Marram grass (helmgras): tufts of thin, curved blades on the dunes.
+    for (top, count, scale) in [(&back as &dyn Fn(f64) -> f64, 16, 0.6), (&front_dune, 26, 1.0)] {
+        for _ in 0..count {
+            let x = rng.range(2.0, PAGE_WIDTH - 2.0);
+            let y = top(x) + rng.range(0.5, 10.0) * scale;
+            if y > PAGE_HEIGHT - 3.0 {
+                continue;
+            }
+            let wind = rng.range(0.1, 0.5);
+            for _ in 0..(rng.range(7.0, 14.0) as usize) {
+                let length = rng.range(6.0, 16.0) * scale;
+                let lean = rng.range(-0.6, 0.6) + wind;
+                let color = if rng.range(0.0, 1.0) < 0.3 { MARRAM_DRY } else { MARRAM };
+                let base = (x + rng.range(-1.5, 1.5) * scale, y);
+                // A blade bends more towards its tip.
+                let blade: Vec<Point> = (0..=6)
+                    .map(|i| {
+                        let t = f64::from(i) / 6.0;
+                        (base.0 + length * (lean * t + 0.35 * wind * t * t), base.1 - length * t * (1.0 - 0.15 * t))
+                    })
+                    .collect();
+                pen.line(color, 0.25 * scale + 0.05, &blade);
+            }
+        }
+    }
+}
+
 /// Points along an elliptical arc from angle `a0` to `a1` (radians, 0 is
 /// right, increasing clockwise on the page).
 fn arc((cx, cy): Point, rx: f64, ry: f64, a0: f64, a1: f64, n: usize) -> Vec<Point> {
@@ -49,7 +153,8 @@ fn arc((cx, cy): Point, rx: f64, ry: f64, a0: f64, a1: f64, n: usize) -> Vec<Poi
 
 /// Collects PDF drawing operators. Coordinates are in mm from the top left
 /// of the page.
-struct Pen(String);
+/// The flag mixes every colour with white, as if drawn partly transparent.
+struct Pen(String, bool);
 
 impl Pen {
     fn path(&mut self, points: &[Point]) {
@@ -61,7 +166,10 @@ impl Pen {
     }
 
     fn color(&mut self, (r, g, b): Rgb, op: &str) {
-        let _ = writeln!(self.0, "{:.3} {:.3} {:.3} {op}", f64::from(r) / 255.0, f64::from(g) / 255.0, f64::from(b) / 255.0);
+        // Opaque layers would cover each other, so the landscape is mixed
+        // with the white page by hand instead of drawn transparent.
+        let c = |v: u8| if self.1 { 1.0 - LANDSCAPE * (1.0 - f64::from(v) / 255.0) } else { f64::from(v) / 255.0 };
+        let _ = writeln!(self.0, "{:.3} {:.3} {:.3} {op}", c(r), c(g), c(b));
     }
 
     fn fill(&mut self, rgb: Rgb, points: &[Point]) {
@@ -78,9 +186,12 @@ impl Pen {
     }
 }
 
-/// PDF drawing operators for the sun and the birds.
+/// PDF drawing operators for the whole illustration.
 fn content() -> String {
-    let mut pen = Pen(String::from("q /Fade gs 1 J 1 j\n"));
+    let mut pen = Pen(String::from("q 1 J 1 j\n"), true);
+    dunes(&mut pen);
+    pen.0.push_str("Q\nq /Fade gs 1 J 1 j\n");
+    pen.1 = false;
     pen.fill(ORANGE, &arc(SUN, SUN_RADIUS, SUN_RADIUS, 0.0, 2.0 * PI, 48));
     for k in 0..12 {
         let a = PI / 6.0 * f64::from(k);
@@ -100,7 +211,7 @@ fn content() -> String {
     pen.0
 }
 
-/// Draws the sun and birds on the first page, underneath its text.
+/// Draws the illustration on the first page, underneath its text.
 pub(super) fn add(doc: &mut lopdf::Document) -> Result<()> {
     use lopdf::{Dictionary, Object, Stream, dictionary};
     let Some(&page) = doc.get_pages().get(&1) else {
