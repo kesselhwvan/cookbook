@@ -30,15 +30,12 @@ pub struct Recipe {
     /// Free text, e.g. `4 servings (250 ml)`.
     #[serde(default, deserialize_with = "text")]
     pub recipe_yield: Option<String>,
-    /// schema.org diet names, e.g. `GlutenFreeDiet`; see `lang::ENGLISH.diets`.
+    /// schema.org diet names, e.g. `GlutenFreeDiet`; see `lang::DUTCH.diets`.
     #[serde(default)]
     pub suitable_for_diet: Vec<String>,
     /// One line of free text per ingredient, e.g. `300 g red lentils`.
     #[serde(default)]
     pub recipe_ingredient: Vec<String>,
-    /// In a translation: the fingerprint of the English file it was
-    /// translated from (see `fingerprint`), to spot outdated translations.
-    pub source_fingerprint: Option<String>,
 
     /// Chapter slug, e.g. `dinner`: the name of the folder the file is in.
     #[serde(skip)]
@@ -52,18 +49,6 @@ pub struct Recipe {
     /// Filled from the Markdown body, not the front matter.
     #[serde(skip)]
     pub sections: Vec<Section>,
-}
-
-/// A short fingerprint of a recipe file's text (64-bit FNV-1a, in hex).
-/// A translation stores the fingerprint of its English file; when the
-/// English file changes, the fingerprints no longer match.
-pub fn fingerprint(text: &str) -> String {
-    let mut hash: u64 = 0xcbf29ce484222325;
-    for byte in text.replace('\r', "").bytes() {
-        hash ^= u64::from(byte);
-        hash = hash.wrapping_mul(0x100000001b3);
-    }
-    format!("{hash:016x}")
 }
 
 /// Reads a number, date or text as text, so `recipeYield: 4` also works.
@@ -114,7 +99,7 @@ pub enum Block {
 
 /// Folders that are not part of the book: the recipe template, and draft recipes
 /// that still need to be reviewed before they move to a chapter folder.
-pub const DRAFT_FOLDER: &str = "draft";
+pub const DRAFT_FOLDER: &str = "concepten";
 const SKIPPED_FOLDERS: &[&str] = &["template", DRAFT_FOLDER];
 
 /// Every recipe file under `dir`, searched recursively and sorted by path.
@@ -177,7 +162,7 @@ pub fn load_file(path: &Path) -> Result<Recipe> {
     }
     for diet in &mut recipe.suitable_for_diet {
         let name = diet.trim().trim_start_matches("https://schema.org/").trim_start_matches("http://schema.org/");
-        let diets = crate::lang::ENGLISH.diets;
+        let diets = crate::lang::DUTCH.diets;
         if !diets.iter().any(|(d, _)| *d == name) {
             let known: Vec<_> = diets.iter().map(|(d, _)| *d).collect();
             bail!("unknown diet '{diet}' in suitableForDiet; use one of {}", known.join(", "));

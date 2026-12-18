@@ -1,6 +1,5 @@
-//! The fixed wording of the book in each language: titles, labels, chapter
-//! names, diet labels and month names. Recipe text comes from the recipe
-//! files themselves.
+//! The fixed wording of the book, in Dutch: titles, labels, chapter names,
+//! diet labels and month names. Recipe text comes from the recipe files.
 
 pub struct Lang {
     /// ISO 639-1 code, for JSON-LD `inLanguage`.
@@ -30,7 +29,7 @@ pub struct Lang {
 }
 
 impl Lang {
-    /// Title of the chapter in folder `slug`, e.g. `dinner` -> "Dinner".
+    /// Title of the chapter in folder `slug`, e.g. `diner` -> "Diner".
     pub fn chapter_title(&self, slug: &str) -> String {
         self.chapters
             .iter()
@@ -43,40 +42,6 @@ impl Lang {
         self.diets.iter().find(|(d, _)| *d == name).map(|(_, label)| *label)
     }
 }
-
-pub const ENGLISH: Lang = Lang {
-    code: "en",
-    title: "Cookbook",
-    file: "cookbook.pdf",
-    contents: "Contents",
-    recipes: "Recipes",
-    chapter: "Chapter",
-    ingredients: "Ingredients",
-    equipment: "Equipment",
-    by: "By",
-    minute: ("minute", "minutes"),
-    hour: ("hour", "hours"),
-    description: "Description",
-    instructions: "Instructions",
-    months: [
-        "January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
-        "November", "December",
-    ],
-    chapters: &[("sauces-dressings-dips", "Sauces, Dressings and Dips")],
-    diets: &[
-        ("DiabeticDiet", "Diabetic"),
-        ("GlutenFreeDiet", "Gluten-free"),
-        ("HalalDiet", "Halal"),
-        ("HinduDiet", "Hindu"),
-        ("KosherDiet", "Kosher"),
-        ("LowCalorieDiet", "Low-calorie"),
-        ("LowFatDiet", "Low-fat"),
-        ("LowLactoseDiet", "Low-lactose"),
-        ("LowSaltDiet", "Low-salt"),
-        ("VeganDiet", "Vegan"),
-        ("VegetarianDiet", "Vegetarian"),
-    ],
-};
 
 pub const DUTCH: Lang = Lang {
     code: "nl",
@@ -96,18 +61,7 @@ pub const DUTCH: Lang = Lang {
         "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober",
         "november", "december",
     ],
-    chapters: &[
-        ("breakfast", "Ontbijt"),
-        ("lunch", "Lunch"),
-        ("dinner", "Diner"),
-        ("desserts", "Desserts"),
-        ("salads", "Salades"),
-        ("soups", "Soepen"),
-        ("drinks", "Dranken"),
-        ("baking", "Bakken"),
-        ("sauces-dressings-dips", "Sauzen, dressings en dips"),
-        ("basics", "Basisrecepten"),
-    ],
+    chapters: &[("sauzen-dressings-dips", "Sauzen, dressings en dips")],
     diets: &[
         ("DiabeticDiet", "Diabetisch"),
         ("GlutenFreeDiet", "Glutenvrij"),
