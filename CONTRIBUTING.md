@@ -14,6 +14,10 @@ This is a personal cookbook, but suggestions are welcome. Open an issue to sugge
 
 Recipes are sorted automatically by category and title, so their order in the book does not depend on the file name.
 
+## Reviewing drafts
+
+`recipes/drafts/` holds recipes that are written but not yet reviewed. They are left out of the book. To accept one, check it, fill in `author:`, and move the file into its chapter folder.
+
 ## Development
 
 The cookbook is built by a small Rust program that reads the Markdown recipes in `recipes/` and turns them into one PDF with clickable tables of contents.
@@ -69,7 +73,7 @@ Each release commits and tags the new version. A GitHub workflow then builds the
 
 ### Project layout
 
-- `recipes/`: one folder per chapter with the Markdown recipes. `recipes/template/` holds the template and is left out of the book.
+- `recipes/`: one folder per chapter with the Markdown recipes. `recipes/template/` holds the template and `recipes/drafts/` the recipes still to review; both are left out of the book.
 - `src/main.rs`: the command-line interface.
 - `src/commands.rs`: the `list`, `show`, `pdf` and `jsonld` commands.
 - `src/source.rs`: reads and parses the recipe files.
