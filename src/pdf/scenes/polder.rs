@@ -1,0 +1,109 @@
+//! Ontbijt: sunrise over a misty polder. A long, straight ditch runs
+//! towards the rising sun, lined with pollard willows; cows graze in the
+//! meadows and a village church stands on the horizon.
+
+use super::prelude::*;
+
+pub(super) fn polder(pen: &mut Pen, tint: Rgb) {
+    let mut rng = Random(3);
+    const H: f64 = 168.0;
+    // The ditches run to the sun, which is also the vanishing point.
+    const V: Point = (148.0, H);
+
+    // The sun, half risen, with a soft glow and thin clouds.
+    for (r, t) in [(34.0, 0.62), (25.0, 0.38)] {
+        pen.circles(mix(tint, WHITE, t), &[((V.0, H + 1.0), r)]);
+    }
+    pen.circles(mix(tint, (250, 156, 60), 0.5), &[((V.0, H + 1.0), 14.0)]);
+    let streaks = [((14.0, 70.0), 146.0), ((92.0, 128.0), 139.0), ((168.0, 206.0), 151.0), ((38.0, 84.0), 154.0), ((112.0, 140.0), 157.0)];
+    for ((x0, x1), y) in streaks {
+        let color = mix(tint, (242, 176, 152), 0.45);
+        pen.line(color, 1.3, &[(x0, y), (x1, y)]);
+        pen.line(color, 0.8, &[(x0 + (x1 - x0) * 0.3, y + 1.3), (x1 + 6.0, y + 1.3)]);
+    }
+    for (x, y, span) in [(112.0, 150.0, 3.4), (119.0, 146.0, 2.8), (104.0, 145.0, 2.4)] {
+        bird(pen, (x, y), span, (96, 96, 110));
+    }
+
+    // A village on the horizon: trees, roofs and a church tower.
+    let mut row = Vec::new();
+    let mut x = -3.0;
+    while x < PAGE_WIDTH + 3.0 {
+        if (x - V.0).abs() > 10.0 {
+            row.push((x, H - rng.range(0.5, 2.0), rng.range(1.6, 3.2)));
+        }
+        x += rng.range(2.0, 4.0);
+    }
+    pen.fill((150, 176, 150), &below_fine(scallop(&row, H), 0.5));
+    let village = (128, 146, 140);
+    for (x, w, h) in [(30.0, 5.0, 3.5), (44.0, 6.0, 4.0), (52.0, 4.0, 3.0)] {
+        pen.fill(village, &[(x, H), (x, H - h), (x + w / 2.0, H - h - w * 0.5), (x + w, H - h), (x + w, H)]);
+    }
+    church(pen, (38.0, H), 20.0, village, mix(village, BLACK, 0.15));
+
+    // Meadows, a little lighter in the distance.
+    let meadow = mix(GRASS, tint, 0.35);
+    pen.fill(mix(meadow, WHITE, 0.25), &below(|_| H));
+    let depth = |d: f64| H + d * (PAGE_HEIGHT - H);
+    for (d, shade) in [(0.1, 0.18), (0.3, 0.1), (0.6, 0.0)] {
+        pen.fill(mix(meadow, WHITE, shade), &below(|_| depth(d)));
+    }
+    // Ditches: across the meadows, and along them towards the sun.
+    let water = mix(tint, (164, 196, 218), 0.7);
+    for d in [0.05, 0.12, 0.24, 0.45, 0.8] {
+        let y = depth(d);
+        let h = 0.3 + 2.2 * d;
+        pen.fill(water, &[(0.0, y), (PAGE_WIDTH, y), (PAGE_WIDTH, y + h), (0.0, y + h)]);
+        pen.line(mix(meadow, BLACK, 0.2), 0.2 + 0.4 * d, &[(0.0, y + h), (PAGE_WIDTH, y + h)]);
+    }
+    for bx in [-700.0, -260.0, 360.0, 700.0] {
+        pen.fill(water, &wedge(V, bx, bx + 7.0));
+    }
+    // The main ditch, catching the light of the sun.
+    let (left, right) = (40.0, 88.0);
+    pen.fill(mix(water, (128, 168, 196), 0.35), &wedge(V, left, right));
+    // The sky's reflection, lighter towards the sun.
+    pen.fill(mix(water, tint, 0.45), &wedge(V, left + 14.0, right - 14.0));
+    let gleam: Vec<(Point, Point)> = (0..40)
+        .map(|_| {
+            let d = rng.range(0.0, 1.0).powi(2) * 0.9 + 0.01;
+            let y = depth(d);
+            let centre = V.0 + ((left + right) / 2.0 - V.0) * d + rng.range(-0.3, 0.3) * (right - left) * d;
+            let half = rng.range(0.6, 2.5) * (0.3 + 2.0 * d);
+            ((centre - half, y), (centre + half, y))
+        })
+        .collect();
+    pen.strokes(mix(tint, (252, 214, 140), 0.6), 0.5, &gleam);
+    for bx in [left, right] {
+        pen.line(mix(meadow, BLACK, 0.25), 0.5, &[V, (bx, PAGE_HEIGHT)]);
+    }
+
+    // Morning mist lying over the meadows.
+    let mist = mix(meadow, WHITE, 0.62);
+    for _ in 0..8 {
+        let at = (rng.range(-20.0, PAGE_WIDTH + 20.0), rng.range(H + 3.0, 186.0));
+        pen.fill(mist, &ellipse(at, rng.range(30.0, 60.0), rng.range(0.5, 1.2)));
+    }
+
+    // Pollard willows along the far bank of the ditch, smaller further off.
+    let mut willows: Vec<(f64, f64)> = [0.09, 0.13, 0.18, 0.25, 0.34, 0.46, 0.62, 0.84].iter().map(|&d| (d, right + 9.0)).collect();
+    willows.extend([0.11, 0.16, 0.23, 0.32, 0.44].iter().map(|&d| (d, left - 12.0)));
+    willows.sort_by(|a, b| a.0.total_cmp(&b.0));
+    for (d, bx) in willows {
+        let (x, y) = (V.0 + (bx - V.0) * d, depth(d));
+        willow(pen, &mut rng, (x, y), (2.1 * d).min((y - TOP) / 16.0), true, false);
+    }
+
+    // Cows grazing in the meadows.
+    for (x, y, s, facing) in [(176.0, 196.0, 9.0, -1.0), (192.0, 211.0, 12.0, 1.0), (62.0, 226.0, 14.0, -1.0), (22.0, 204.0, 10.0, 1.0)] {
+        cow(pen, &mut rng, (x, y), s, facing);
+    }
+
+    // Reeds and cattails on the near banks of the ditch.
+    for (x, y, size) in [(28.0, 290.0, 34.0), (12.0, 296.0, 26.0), (100.0, 293.0, 30.0), (114.0, 297.0, 22.0)] {
+        reeds(pen, &mut rng, (x, y), size, (112, 132, 76), (124, 86, 58));
+    }
+    for (x, y) in [(150.0, 290.0), (172.0, 296.0), (196.0, 288.0), (60.0, 297.0), (140.0, 260.0)] {
+        tuft(pen, &mut rng, (x, y), 8.0, &[GRASS, GRASS_DARK, (140, 170, 96)]);
+    }
+}
