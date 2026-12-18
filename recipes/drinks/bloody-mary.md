@@ -1,6 +1,6 @@
 ---
 name: bloody mary
-author:
+author: Hugo van Kessel
 recipeCategory: cocktails
 recipeCuisine: french
 dateCreated: 2026-12-16

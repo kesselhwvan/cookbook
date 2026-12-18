@@ -1,6 +1,6 @@
 ---
 name: lemonade
-author:
+author: Hugo van Kessel
 recipeCategory: soft drinks
 recipeCuisine: american
 dateCreated: 2026-12-16

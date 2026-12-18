@@ -1,6 +1,6 @@
 ---
 name: moscow mule
-author:
+author: Hugo van Kessel
 recipeCategory: cocktails
 recipeCuisine: american
 dateCreated: 2026-12-16
