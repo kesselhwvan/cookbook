@@ -15,11 +15,11 @@ tool:
   - small pan
 
 totalTime: PT40M
-recipeYield: 3 servings
+recipeYield: 4 servings
 
 recipeIngredient:
-  - 750 g floury potatoes
-  - 300 g kale (boerenkool), cut
+  - 1 kg floury potatoes
+  - 600 g kale (boerenkool), cut
   - 100 ml milk
   - 2 tbsp mustard, mild or hot (adjust to taste)
   - 150 g bacon strips (spekreepjes)
