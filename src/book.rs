@@ -71,7 +71,7 @@ pub struct Group {
 pub struct Book {
     pub lang: &'static Lang,
     pub chapters: Vec<Chapter>,
-    /// "December 2026  ·  Version 0.1.0"
+    /// "December 2026  ·  v0.1.0"
     pub edition: String,
 }
 
@@ -112,8 +112,8 @@ pub fn build(recipes: &[Recipe], lang: &'static Lang) -> Book {
     Book {
         lang,
         chapters,
-        // "Version" in both languages, so the editions match.
-        edition: format!("{}  ·  Version {}", month_year(lang), env!("CARGO_PKG_VERSION")),
+        // The short form "v0.2.2" reads the same in both languages.
+        edition: format!("{}  ·  v{}", month_year(lang), env!("CARGO_PKG_VERSION")),
     }
 }
 
