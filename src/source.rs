@@ -113,12 +113,13 @@ pub enum Block {
     Bullets(Vec<String>),
 }
 
-/// Folders that are not part of the book: the recipe template, and drafts
+/// Folders that are not part of the book: the recipe template, and draft recipes
 /// that still need to be reviewed before they move to a chapter folder.
-const SKIPPED_FOLDERS: &[&str] = &["template", "drafts"];
+pub const DRAFT_FOLDER: &str = "draft";
+const SKIPPED_FOLDERS: &[&str] = &["template", DRAFT_FOLDER];
 
 /// Every recipe file under `dir`, searched recursively and sorted by path.
-/// The template and drafts folders are skipped.
+/// The template and draft folders are skipped.
 pub fn recipe_files(dir: &Path) -> Result<Vec<PathBuf>> {
     let mut files = Vec::new();
     for entry in std::fs::read_dir(dir).with_context(|| format!("reading {}", dir.display()))? {

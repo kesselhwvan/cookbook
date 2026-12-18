@@ -28,7 +28,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: Build the PDF
-        run: cargo run --release -- pdf -o cookbook.pdf
+        run: cargo run --release -- book -o cookbook.pdf
 
       - name: Build the schema.org JSON-LD files
         run: |

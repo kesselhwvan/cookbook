@@ -1,4 +1,4 @@
-//! The subcommands: list, show, pdf and jsonld.
+//! The subcommands: list, show, book, draft and jsonld.
 
 use crate::source::{self, recipe_files};
 use crate::{book, jsonld, pdf};

@@ -14,9 +14,15 @@ This is a personal cookbook, but suggestions are welcome. Open an issue to sugge
 
 Recipes are sorted automatically by category and title, so their order in the book does not depend on the file name.
 
-## Reviewing drafts
+## Reviewing draft recipes
 
-`recipes/drafts/` holds recipes that are written but not yet reviewed. They are left out of the book. To accept one, check it, fill in `author:`, and move the file into its chapter folder.
+`recipes/draft/` holds recipes that are written but not yet reviewed, in the same chapter folders as the book, for example `recipes/draft/soups/`. They are left out of the book. To accept one, check it, fill in `author:`, and move the file to the same chapter folder in `recipes/`.
+
+To see all draft recipes as a PDF of their own:
+
+```bash
+cargo run -- draft  # build draft.pdf
+```
 
 ## Development
 
@@ -36,11 +42,12 @@ cd cookbook
 ### Building the book locally
 
 ```bash
-cargo run -- pdf                            # build cookbook.pdf in this folder
-cargo run -- pdf -o ~/Desktop/cookbook.pdf  # build the PDF somewhere else
+cargo run -- book                           # build cookbook.pdf in this folder
+cargo run -- book -o ~/Desktop/cookbook.pdf # build the PDF somewhere else
+cargo run -- draft                          # build draft.pdf from recipes/draft/
 cargo run -- list                           # list all recipes
 cargo run -- show red-lentil-soup           # show one recipe, by file name
-cargo run -- -r my-test-recipes pdf         # use another recipe folder
+cargo run -- -r my-test-recipes book        # use another recipe folder
 cargo run -- jsonld                         # write one schema.org JSON-LD file per recipe to jsonld/
 ```
 
@@ -73,9 +80,9 @@ Each release commits and tags the new version. A GitHub workflow then builds the
 
 ### Project layout
 
-- `recipes/`: one folder per chapter with the Markdown recipes. `recipes/template/` holds the template and `recipes/drafts/` the recipes still to review; both are left out of the book.
+- `recipes/`: one folder per chapter with the Markdown recipes. `recipes/template/` holds the template and `recipes/draft/` the recipes still to review; both are left out of the book.
 - `src/main.rs`: the command-line interface.
-- `src/commands.rs`: the `list`, `show`, `pdf` and `jsonld` commands.
+- `src/commands.rs`: the `list`, `show`, `book`, `draft` and `jsonld` commands.
 - `src/source.rs`: reads and parses the recipe files.
 - `src/format.rs`: turns a recipe into formatted text.
 - `src/jsonld.rs`: turns a recipe into schema.org JSON-LD.
