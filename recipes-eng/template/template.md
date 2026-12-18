@@ -1,6 +1,6 @@
 ---
 # Field names follow https://schema.org/Recipe. The chapter is the folder
-# this file is in, e.g. recipes/dinner/.
+# this file is in, e.g. recipes-eng/dinner/.
 name: recipe name
 author: Hugo van Kessel
 recipeCategory: dinner  # same as the folder: no heading; otherwise e.g. pasta

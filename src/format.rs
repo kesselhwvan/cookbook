@@ -2,7 +2,8 @@
 //! text blocks. All wording and number formatting lives here, so the PDF
 //! renderer only lays out text and could be swapped for HTML or LaTeX.
 
-use crate::source::{Block, DIETS, Recipe};
+use crate::lang::Lang;
+use crate::source::{Block, Recipe};
 
 pub struct Doc {
     pub title: String,
@@ -15,7 +16,7 @@ pub struct DocSection {
     pub blocks: Vec<Block>,
 }
 
-pub fn to_doc(r: &Recipe) -> Doc {
+pub fn to_doc(r: &Recipe, lang: &Lang) -> Doc {
     let mut meta = Vec::new();
 
     let mut line = Vec::new();
@@ -26,7 +27,7 @@ pub fn to_doc(r: &Recipe) -> Doc {
         line.push(capitalize(c));
     }
     if let (Some(m), Some(t)) = (r.minutes, &r.total_time) {
-        line.push(duration(m, t.contains(['H', 'D'])));
+        line.push(duration(m, t.contains(['H', 'D']), lang));
     }
     if let Some(y) = &r.recipe_yield {
         line.push(y.clone());
@@ -35,16 +36,16 @@ pub fn to_doc(r: &Recipe) -> Doc {
         meta.push(line.join("  ·  "));
     }
 
-    let diets: Vec<&str> = DIETS
-        .iter()
+    // In the order of the label list, so every recipe lists them alike.
+    let diets: Vec<&str> = (lang.diets.iter())
         .filter(|(d, _)| r.suitable_for_diet.iter().any(|x| x == d))
-        .map(|(_, label)| *label)
+        .filter_map(|(d, _)| lang.diet(d))
         .collect();
     if !diets.is_empty() {
         meta.push(diets.join(", "));
     }
     if let Some(a) = &r.author {
-        meta.push(format!("By {a}"));
+        meta.push(format!("{} {a}", lang.by));
     }
 
     let mut sections = Vec::new();
@@ -52,7 +53,7 @@ pub fn to_doc(r: &Recipe) -> Doc {
     let (desc, rest): (Vec<_>, Vec<_>) = r
         .sections
         .iter()
-        .partition(|s| s.heading.eq_ignore_ascii_case("description"));
+        .partition(|s| s.heading.eq_ignore_ascii_case(lang.description));
     for s in desc {
         sections.push(DocSection {
             heading: String::new(),
@@ -61,7 +62,7 @@ pub fn to_doc(r: &Recipe) -> Doc {
     }
     if !r.recipe_ingredient.is_empty() {
         sections.push(DocSection {
-            heading: "Ingredients".into(),
+            heading: lang.ingredients.into(),
             blocks: vec![Block::Bullets(
                 r.recipe_ingredient.iter().map(|i| capitalize(&fractions(i))).collect(),
             )],
@@ -69,7 +70,7 @@ pub fn to_doc(r: &Recipe) -> Doc {
     }
     if !r.tool.is_empty() {
         sections.push(DocSection {
-            heading: "Equipment".into(),
+            heading: lang.equipment.into(),
             blocks: vec![Block::Bullets(
                 r.tool.iter().map(|e| capitalize(e)).collect(),
             )],
@@ -90,13 +91,13 @@ pub fn to_doc(r: &Recipe) -> Doc {
 }
 
 /// 45 -> "45 minutes"; with `hours`, 90 -> "1 hour 30 minutes".
-fn duration(minutes: u32, hours: bool) -> String {
-    let plural = |n: u32, word: &str| format!("{n} {word}{}", if n == 1 { "" } else { "s" });
+fn duration(minutes: u32, hours: bool, lang: &Lang) -> String {
+    let plural = |n: u32, (one, more): (&str, &str)| format!("{n} {}", if n == 1 { one } else { more });
     let (h, m) = (minutes / 60, minutes % 60);
     match (hours && h > 0, m) {
-        (false, _) => plural(minutes, "minute"),
-        (true, 0) => plural(h, "hour"),
-        (true, _) => format!("{} {}", plural(h, "hour"), plural(m, "minute")),
+        (false, _) => plural(minutes, lang.minute),
+        (true, 0) => plural(h, lang.hour),
+        (true, _) => format!("{} {}", plural(h, lang.hour), plural(m, lang.minute)),
     }
 }
 

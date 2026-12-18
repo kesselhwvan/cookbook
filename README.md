@@ -1,6 +1,8 @@
 # Cookbook 🧑‍🍳
 
-**[Download the cookbook (PDF)](https://github.com/kesselhwvan/cookbook/releases/latest/download/cookbook.pdf)** (latest version)
+🇳🇱 **[Download het kookboek (PDF)](https://github.com/kesselhwvan/cookbook/releases/latest/download/kookboek.pdf)** (nieuwste versie)
+
+🇬🇧 **[Download the cookbook (PDF)](https://github.com/kesselhwvan/cookbook/releases/latest/download/cookbook.pdf)** (latest version)
 
 **[Download the schema.org recipe format (JSON-LD)](https://github.com/kesselhwvan/cookbook/releases/latest/download/recipes-jsonld.zip)** (latest version)
 

@@ -24,7 +24,7 @@ mod pages;
 mod sky;
 mod shrink;
 
-use crate::book::{self, Book};
+use crate::book::Book;
 use crate::format::Doc;
 use crate::source::Block;
 use anyhow::{Result, anyhow};
@@ -85,7 +85,7 @@ fn document(b: &Book, pages: &Pages, bar: &ProgressBar) -> Result<(genpdf::Docum
     }));
 
     let mut pdf = genpdf::Document::new(font_family()?);
-    pdf.set_title(book::TITLE);
+    pdf.set_title(b.lang.title);
     pdf.set_paper_size(genpdf::PaperSize::A4);
     pdf.set_font_size(11);
     pdf.set_line_spacing(1.1);
@@ -102,6 +102,7 @@ fn document(b: &Book, pages: &Pages, bar: &ProgressBar) -> Result<(genpdf::Docum
             .map(|c| c.groups.iter().map(|g| g.heading.clone()).collect())
             .collect(),
         edition: b.edition.clone(),
+        lang: b.lang,
     });
 
     // Front page is drawn by the decorator; move on to the contents.
@@ -114,7 +115,7 @@ fn document(b: &Book, pages: &Pages, bar: &ProgressBar) -> Result<(genpdf::Docum
         pdf.push(elements::PageBreak::new());
         pdf.push(NextPage(state.clone(), PageKind::Recipe(i, None)));
         pdf.push(elements::PageBreak::new());
-        contents::chapter(&mut pdf, i, chapter, &pages.recipes[i], &state)?;
+        contents::chapter(&mut pdf, i, chapter, &pages.recipes[i], &state, b.lang)?;
         for (j, doc) in chapter.docs.iter().enumerate() {
             // The group with a heading this recipe belongs to, for the header.
             let group = chapter.groups.iter().position(|g| g.heading.is_some() && g.docs.contains(&j));
