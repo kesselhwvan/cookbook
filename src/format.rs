@@ -32,20 +32,19 @@ pub fn to_doc(r: &Recipe, lang: &Lang) -> Doc {
     if let Some(y) = &r.recipe_yield {
         line.push(y.clone());
     }
+    // Diets on the same line, in the order of the label list, so every
+    // recipe lists them alike.
+    line.extend(
+        (lang.diets.iter())
+            .filter(|(d, _)| r.suitable_for_diet.iter().any(|x| x == d))
+            .filter_map(|(d, _)| lang.diet(d).map(String::from)),
+    );
     if !line.is_empty() {
         meta.push(line.join("  ·  "));
     }
-
-    // In the order of the label list, so every recipe lists them alike.
-    let diets: Vec<&str> = (lang.diets.iter())
-        .filter(|(d, _)| r.suitable_for_diet.iter().any(|x| x == d))
-        .filter_map(|(d, _)| lang.diet(d))
-        .collect();
-    if !diets.is_empty() {
-        meta.push(diets.join(", "));
-    }
+    // The author's name on its own line.
     if let Some(a) = &r.author {
-        meta.push(format!("{} {a}", lang.by));
+        meta.push(a.clone());
     }
 
     let mut sections = Vec::new();

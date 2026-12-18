@@ -13,8 +13,6 @@ pub struct Lang {
     pub chapter: &'static str,
     pub ingredients: &'static str,
     pub equipment: &'static str,
-    /// "By" before the author's name.
-    pub by: &'static str,
     /// Singular and plural.
     pub minute: (&'static str, &'static str),
     pub hour: (&'static str, &'static str),
@@ -52,7 +50,6 @@ pub const DUTCH: Lang = Lang {
     chapter: "Hoofdstuk",
     ingredients: "Ingrediënten",
     equipment: "Benodigdheden",
-    by: "Door",
     minute: ("minuut", "minuten"),
     hour: ("uur", "uur"),
     description: "Beschrijving",
