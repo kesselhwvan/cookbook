@@ -36,10 +36,10 @@ enum Command {
         #[arg(short, long, default_value = "cookbook.pdf")]
         output: PathBuf,
     },
-    /// Build a PDF of the recipes in the drafts folder, to review them
-    Drafts {
+    /// Build a PDF of the recipes in the draft folder, to review them
+    Draft {
         /// Output file
-        #[arg(short, long, default_value = "drafts.pdf")]
+        #[arg(short, long, default_value = "draft.pdf")]
         output: PathBuf,
     },
     /// Export every recipe as a schema.org JSON-LD file
@@ -57,7 +57,7 @@ fn main() -> Result<()> {
         Command::List => commands::list_recipes(&cli.recipes),
         Command::Show { name } => commands::show_recipe(&cli.recipes, &name),
         Command::Book { output } => commands::export_pdf(&cli.recipes, &output),
-        Command::Drafts { output } => commands::export_pdf(&cli.recipes.join(source::DRAFTS_FOLDER), &output),
+        Command::Draft { output } => commands::export_pdf(&cli.recipes.join(source::DRAFT_FOLDER), &output),
         Command::Jsonld { output } => commands::export_jsonld(&cli.recipes, &output),
     }
 }
