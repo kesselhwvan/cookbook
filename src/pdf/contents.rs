@@ -1,5 +1,6 @@
 //! Contents pages: the main contents (one line per chapter) and each
-//! chapter's two-column recipe list. Every line is a link.
+//! chapter's two-column recipe list, with links to its group headings at
+//! the top. Every line is a link.
 
 use super::pages::{Link, Shared, Target};
 use super::{GREY, MARGIN};
@@ -36,11 +37,19 @@ pub(super) fn chapter(
     state: &Shared,
 ) -> Result<()> {
     pdf.push(elements::Paragraph::new("Recipes").styled(style::Style::new().bold().with_font_size(18)));
+    pdf.push(elements::Break::new(0.5));
+    // Links to the group headings, e.g. "Cocktails · Smoothies · Soft drinks".
+    let headings: Vec<(usize, String)> = (chapter.groups.iter().enumerate())
+        .filter_map(|(g, group)| Some((g, group.heading.clone()?)))
+        .collect();
+    if !headings.is_empty() {
+        pdf.push(GroupIndex { chapter: i, headings, state: state.clone() });
+    }
     pdf.push(elements::Break::new(1.0));
     let mut entries = Vec::new();
-    for group in &chapter.groups {
+    for (g, group) in chapter.groups.iter().enumerate() {
         if let Some(heading) = &group.heading {
-            entries.push(Entry::Heading(heading.clone()));
+            entries.push(Entry::Heading(heading.clone(), g));
         }
         for j in group.docs.clone() {
             entries.push(Entry::Line(ContentsLine {
@@ -53,7 +62,7 @@ pub(super) fn chapter(
             }));
         }
     }
-    pdf.push(Columns { entries, next: 0 });
+    pdf.push(Columns { entries, next: 0, chapter: i, state: state.clone() });
     Ok(())
 }
 
@@ -62,8 +71,8 @@ const COLUMN_FONT_SIZE: u8 = 10;
 const HEADING_SPACE: f64 = 0.4;
 
 enum Entry {
-    /// Category heading; not a link.
-    Heading(String),
+    /// Category heading and its group index; not a link, but a link target.
+    Heading(String, usize),
     Line(ContentsLine),
 }
 
@@ -72,6 +81,8 @@ struct Columns {
     entries: Vec<Entry>,
     /// First entry not yet drawn.
     next: usize,
+    chapter: usize,
+    state: Shared,
 }
 
 impl Element for Columns {
@@ -100,7 +111,7 @@ impl Element for Columns {
         let (mut col, mut y, mut used) = (0, 0.0, 0.0_f64);
         while let Some(entry) = self.entries.get(self.next) {
             match entry {
-                Entry::Heading(text) => {
+                Entry::Heading(text, g) => {
                     // A little space above, unless at the top of a column, and
                     // never a heading alone at the bottom of a column.
                     let above = if y > 0.0 { HEADING_SPACE } else { 0.0 };
@@ -115,6 +126,11 @@ impl Element for Columns {
                     let (cell, _) = cell(col, y);
                     let style = base.with_font_size(COLUMN_FONT_SIZE).bold();
                     cell.print_str(&ctx.font_cache, Position::default(), style, text)?;
+                    // Remember where the heading is, for links that jump to it.
+                    let mut state = self.state.borrow_mut();
+                    let top = state.bottom - f64::from(cell.size().height);
+                    let page = state.page;
+                    state.group_marks[self.chapter][*g].get_or_insert((page, top));
                 }
                 Entry::Line(line) => {
                     if y + 1.0 > rows {
@@ -135,6 +151,53 @@ impl Element for Columns {
             size: Size::new(area.size().width, row * used),
             has_more: self.next < self.entries.len(),
         })
+    }
+}
+
+/// The group headings of a chapter as one line of links, separated by dots
+/// and wrapped onto more lines if needed.
+struct GroupIndex {
+    chapter: usize,
+    headings: Vec<(usize, String)>,
+    state: Shared,
+}
+
+impl Element for GroupIndex {
+    fn render(
+        &mut self,
+        ctx: &genpdf::Context,
+        area: render::Area<'_>,
+        base: style::Style,
+    ) -> Result<RenderResult, genpdf::error::Error> {
+        let fonts = &ctx.font_cache;
+        let text = base.with_font_size(COLUMN_FONT_SIZE).bold();
+        let grey = base.with_font_size(COLUMN_FONT_SIZE).with_color(GREY);
+        let separator = "  ·  ";
+        let row = text.line_height(fonts) * 1.35;
+        let width = area.size().width;
+
+        let mut state = self.state.borrow_mut();
+        let page = state.page;
+        let top = state.bottom - f64::from(area.size().height);
+        let (mut x, mut y) = (Mm::from(0.0), Mm::from(0.0));
+        for (n, (g, heading)) in self.headings.iter().enumerate() {
+            let w = text.str_width(fonts, heading);
+            let sep = grey.str_width(fonts, separator);
+            if n > 0 {
+                if x + sep + w > width {
+                    (x, y) = (Mm::from(0.0), y + row);
+                } else {
+                    area.print_str(fonts, Position::new(x, y), grey, separator)?;
+                    x += sep;
+                }
+            }
+            area.print_str(fonts, Position::new(x, y), text, heading)?;
+            let (x0, y0) = (MARGIN + f64::from(x), top + f64::from(y));
+            let rect = (x0 - 1.0, y0 - 1.0, x0 + f64::from(w) + 1.0, y0 + f64::from(text.line_height(fonts)) + 1.0);
+            state.links.push(Link { page, rect, target: Target::Group(self.chapter, *g) });
+            x += w;
+        }
+        Ok(RenderResult { size: Size::new(width, y + row), has_more: false })
     }
 }
 

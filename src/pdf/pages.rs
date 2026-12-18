@@ -14,8 +14,9 @@ pub(super) enum PageKind {
     Contents,
     /// Opening page of the chapter at this index.
     Opening(usize),
-    /// Recipe page in the chapter at this index.
-    Recipe(usize),
+    /// Recipe page in the chapter at index `.0`, for a recipe in group `.1`
+    /// of that chapter if the group has a heading (e.g. Smoothies).
+    Recipe(usize, Option<usize>),
 }
 
 pub(super) struct State {
@@ -29,6 +30,9 @@ pub(super) struct State {
     pub(super) recipe_pages: Vec<Vec<Option<usize>>>,
     /// Physical page of the main contents.
     pub(super) contents_page: Option<usize>,
+    /// Where each group heading sits in its chapter's contents, per chapter:
+    /// physical page and distance from the top of the page in mm.
+    pub(super) group_marks: Vec<Vec<Option<(usize, f64)>>>,
     /// Distance from the top of the page to the bottom of the current
     /// page's content area, in mm. Elements get an area that reaches down
     /// to here, which gives their position on the page.
@@ -54,6 +58,8 @@ pub(super) enum Target {
     ChapterContents(usize),
     /// Chapter index, recipe index.
     Recipe(usize, usize),
+    /// A group heading in a chapter's contents: chapter index, group index.
+    Group(usize, usize),
 }
 
 impl State {
@@ -108,9 +114,14 @@ impl Element for NextPage {
     }
 }
 
+/// Between the chapter title and the group in the running header.
+const SEPARATOR: &str = "  ·  ";
+
 pub(super) struct Chrome {
     pub(super) state: Shared,
     pub(super) chapters: Vec<(usize, String, (u8, u8, u8))>,
+    /// Group headings per chapter, e.g. `Some("Smoothies")`.
+    pub(super) groups: Vec<Vec<Option<String>>>,
     pub(super) edition: String,
 }
 
@@ -179,34 +190,46 @@ impl genpdf::PageDecorator for Chrome {
                 );
                 area.add_margins(MARGIN);
             }
-            PageKind::Recipe(i) => {
+            PageKind::Recipe(i, group) => {
                 let (number, title, _) = &self.chapters[i];
                 area.add_margins(genpdf::Margins::trbl(HEADER_MARGIN, MARGIN, HEADER_MARGIN, MARGIN));
                 let small = base.with_font_size(9).with_color(GREY);
                 let line = small.line_height(&ctx.font_cache);
 
-                // Running header: "Chapter 4" left, "Dips" right, rule below.
-                // The left side links to the main contents, the right side to
-                // the chapter's contents.
+                // Running header: "Chapter 7" left, "Drinks · Smoothies" right,
+                // rule below. "Chapter 7" links to the main contents, the
+                // chapter title to the chapter's contents, and the group to
+                // its heading there. Recipes without a group show the title only.
                 let label = format!("Chapter {number}");
                 let _ = area.print_str(&ctx.font_cache, Position::new(0, 0), small, &label);
-                self.right(ctx, &area, 0.0, small, title);
+                let width = |s: &str| f64::from(small.str_width(&ctx.font_cache, s));
                 let h = f64::from(line);
-                let left_w = f64::from(small.str_width(&ctx.font_cache, &label));
-                let right_w = f64::from(small.str_width(&ctx.font_cache, title));
+                let rect = |x0: f64, x1: f64| (x0 - 1.0, HEADER_MARGIN - 1.0, x1 + 1.0, HEADER_MARGIN + 1.0 + h);
                 state.links.push(Link {
                     page,
-                    rect: (MARGIN - 1.0, HEADER_MARGIN - 1.0, MARGIN + left_w + 1.0, HEADER_MARGIN + 1.0 + h),
+                    rect: rect(MARGIN, MARGIN + width(&label)),
                     target: Target::Contents,
                 });
+                let heading = group.and_then(|g| Some((g, self.groups[i][g].as_deref()?)));
+                let right = PAGE_WIDTH - MARGIN;
+                let title_end = match heading {
+                    Some((g, heading)) => {
+                        self.right(ctx, &area, 0.0, small, &format!("{title}{SEPARATOR}{heading}"));
+                        state.links.push(Link {
+                            page,
+                            rect: rect(right - width(heading), right),
+                            target: Target::Group(i, g),
+                        });
+                        right - width(heading) - width(SEPARATOR)
+                    }
+                    None => {
+                        self.right(ctx, &area, 0.0, small, title);
+                        right
+                    }
+                };
                 state.links.push(Link {
                     page,
-                    rect: (
-                        PAGE_WIDTH - MARGIN - right_w - 1.0,
-                        HEADER_MARGIN - 1.0,
-                        PAGE_WIDTH - MARGIN + 1.0,
-                        HEADER_MARGIN + 1.0 + h,
-                    ),
+                    rect: rect(title_end - width(title), title_end),
                     target: Target::ChapterContents(i),
                 });
                 let rule_y = line + Mm::from(1.5);
