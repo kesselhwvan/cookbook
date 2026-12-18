@@ -1,43 +1,41 @@
 ---
 name: overnight oats
-author:
+author: Hugo van Kessel
 recipeCategory: breakfast
 recipeCuisine: swiss
 dateCreated: 2026-12-16
-dateModified: 2026-12-16
+dateModified: 2026-12-18
 image:
 
 tool:
-  - bowl
-  - jar
+  - jar with a lid
 
 totalTime: PT5M
-recipeYield: 4 servings
+recipeYield: 1 serving
 
 recipeIngredient:
-  - 50 g rolled oats
-  - 150 ml milk
-  - 50 g greek yoghurt
+  - 50 g rolled oats (havermout)
+  - 150 ml milk or plant-based drink
+  - 2 tbsp Greek yoghurt or quark, low or full fat
   - 1 tsp honey
-  - 50 g blueberries
+  - 1 tbsp chia seeds (optional)
+  - 1 pinch cinnamon
 ---
 
 # Overnight oats
 
 ## Description
 
-Oats soaked overnight in milk and yoghurt, topped with fresh fruit.
+Rolled oats soaked overnight in milk and yoghurt, with a hint of honey and cinnamon.
 
 ## Instructions
 
-1. Mix the oats, milk, yoghurt and honey in a jar.
-2. Close the jar and leave it in the fridge overnight.
-3. Stir and top with the blueberries before serving.
+1. Stir everything together in the jar.
+2. Close the jar and chill for at least 5 to 6 hours, ideally overnight.
+3. Stir in the morning. Loosen with a splash of milk if it is too thick, and add toppings to taste.
 
 ## Notes
 
-- Use thick yoghurt for a creamier texture.
-
-## Variations
-
-- Replace the blueberries with grated apple and cinnamon.
+- Stir well so the chia seeds do not clump.
+- The chia seeds thicken the oats.
+- Serve with fruit, such as blueberries or banana.
