@@ -1,6 +1,6 @@
 ---
 name: pisco sour
-author:
+author: Hugo van Kessel
 recipeCategory: cocktails
 recipeCuisine: peruvian
 dateCreated: 2026-12-16

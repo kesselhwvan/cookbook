@@ -1,6 +1,6 @@
 ---
 name: negroni
-author:
+author: Hugo van Kessel
 recipeCategory: cocktails
 recipeCuisine: italian
 dateCreated: 2026-12-16

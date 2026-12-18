@@ -1,6 +1,6 @@
 ---
 name: paloma
-author:
+author: Hugo van Kessel
 recipeCategory: cocktails
 recipeCuisine: mexican
 dateCreated: 2026-12-16
