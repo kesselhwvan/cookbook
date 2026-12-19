@@ -52,10 +52,8 @@ pub(super) fn garden(pen: &mut Pen, tint: Rgb) {
     // Beds of dark soil with grass paths in between, all running to the
     // fence, so the garden goes back into the distance.
     pen.fill(mix((166, 200, 130), tint, 0.1), &below(|_| H + 0.5));
-    // So many beds that they reach the sides of the page even near the
-    // fence; the seven crops repeat, with lettuce in the middle.
-    let cycle = [Crop::Lettuce, Crop::Cabbage, Crop::Radish, Crop::Tomato, Crop::Leek, Crop::Carrot, Crop::Pumpkin];
-    let crops: Vec<Crop> = (-30..=30).map(|i: i32| cycle[i.rem_euclid(7) as usize]).collect();
+    // Wide enough to reach the sides of the page; lettuce in the middle.
+    let crops = [Crop::Cabbage, Crop::Tomato, Crop::Leek, Crop::Carrot, Crop::Pumpkin, Crop::Lettuce, Crop::Cabbage, Crop::Radish, Crop::Tomato, Crop::Leek, Crop::Carrot];
     let (width, path) = (48.0, 16.0);
     let start = V.0 - (width * crops.len() as f64 + path * (crops.len() - 1) as f64) / 2.0;
     let beds: Vec<(f64, f64, Crop)> = crops.iter().enumerate().map(|(i, &c)| {
@@ -76,7 +74,7 @@ pub(super) fn garden(pen: &mut Pen, tint: Rgb) {
         let y = H + d * (PAGE_HEIGHT - H);
         // A scarecrow on the path right of the lettuce, with a crow on its arm.
         if !scarecrow_done && d > 0.45 {
-            let path_mid = V.0 + (start + 30.0 * (width + path) + width + path / 2.0 - V.0) * 0.45;
+            let path_mid = V.0 + (start + 5.0 * (width + path) + width + path / 2.0 - V.0) * 0.45;
             scarecrow(pen, (path_mid, H + 0.45 * (PAGE_HEIGHT - H)), 30.0);
             scarecrow_done = true;
         }

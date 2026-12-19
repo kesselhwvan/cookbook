@@ -170,8 +170,8 @@ pub(super) fn forest(pen: &mut Pen, tint: Rgb) {
         })
         .collect();
     pen.strokes((170, 190, 214), 0.25, &rain);
-    for _ in 0..48 {
-        let place = ((rng.range(8.0, 202.0), rng.range(136.0, 250.0)), rng.range(2.4, 4.0), rng.range(1.1, 1.8), rng.range(0.0, PI));
+    for _ in 0..36 {
+        let place = ((rng.range(8.0, 202.0), rng.range(184.0, 252.0)), rng.range(2.4, 4.0), rng.range(1.1, 1.8), rng.range(0.0, PI));
         pen.stamps(rng.pick(&AUTUMN), Stamp::Leaf, &[place]);
     }
 }
