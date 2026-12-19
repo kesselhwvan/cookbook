@@ -1,21 +1,22 @@
-//! The front page illustration, drawn half transparent: a sun at the top
-//! right, a flock of birds at the top left, and below the middle of the page
-//! a view from the Dutch dunes over the beach and the North Sea.
+//! The front page illustration: a sky-blue upper half with the sun at the
+//! top right and a flock of white birds at the top left, and below the
+//! middle of the page a view from the Dutch dunes over the beach and the
+//! North Sea.
 
 use super::draw::{Pen, Point, Random, Rgb, arc, below, underlay};
 use super::{PAGE_HEIGHT, PAGE_WIDTH};
 use anyhow::Result;
 use std::f64::consts::PI;
 
-/// Opacity of the sun and birds, 0 to 1.
-const OPACITY: f64 = 0.5;
 /// Strength of the landscape colours, 0 (white) to 1 (full colour).
 const LANDSCAPE: f64 = 0.75;
 
 const ORANGE: Rgb = (255, 124, 0);
-const BLUE: Rgb = (33, 70, 139);
-const SEA_FAR: Rgb = (64, 112, 150);
-const SEA_NEAR: Rgb = (92, 145, 172);
+const WHITE: Rgb = (255, 255, 255);
+const SKY_TOP: Rgb = (132, 188, 230);
+const SKY_LOW: Rgb = (196, 224, 244);
+const SEA_FAR: Rgb = (30, 70, 108);
+const SEA_NEAR: Rgb = (48, 96, 130);
 const FOAM: Rgb = (236, 244, 248);
 const WET_SAND: Rgb = (205, 190, 150);
 const SAND: Rgb = (236, 214, 166);
@@ -114,9 +115,15 @@ fn dunes(pen: &mut Pen) {
 
 /// PDF drawing operators for the whole illustration.
 fn content() -> String {
-    let mut land = Pen::new(Some(LANDSCAPE));
-    dunes(&mut land);
-    let mut pen = Pen { ops: land.finish() + "q /Fade gs 1 J 1 j\n", strength: None };
+    let mut pen = Pen::new(Some(LANDSCAPE));
+    // The sky, lighter towards the horizon.
+    let steps = 30;
+    for i in 0..steps {
+        let t = f64::from(i) / f64::from(steps - 1);
+        let y = HORIZON * f64::from(i) / f64::from(steps);
+        pen.fill(super::draw::mix(SKY_TOP, SKY_LOW, t), &[(0.0, y), (PAGE_WIDTH, y), (PAGE_WIDTH, HORIZON), (0.0, HORIZON)]);
+    }
+    dunes(&mut pen);
     pen.fill(ORANGE, &arc(SUN, SUN_RADIUS, SUN_RADIUS, 0.0, 2.0 * PI, 48));
     for k in 0..12 {
         let a = PI / 6.0 * f64::from(k);
@@ -129,13 +136,13 @@ fn content() -> String {
         let span = span * 1.4;
         let (w, h) = (span / 4.0, span / 5.0);
         let width = 0.35 + span * 0.06;
-        pen.line(BLUE, width, &arc((x - w, y), w, h, PI * 1.1, PI * 1.9, 10));
-        pen.line(BLUE, width, &arc((x + w, y), w, h, PI * 1.1, PI * 1.9, 10));
+        pen.line(WHITE, width, &arc((x - w, y), w, h, PI * 1.1, PI * 1.9, 10));
+        pen.line(WHITE, width, &arc((x + w, y), w, h, PI * 1.1, PI * 1.9, 10));
     }
     pen.finish()
 }
 
 /// Draws the illustration on the first page, underneath its text.
 pub(super) fn add(doc: &mut lopdf::Document) -> Result<()> {
-    underlay(doc, 1, content(), &[("Fade", OPACITY)], &[])
+    underlay(doc, 1, content(), &[], &[])
 }

@@ -1,6 +1,7 @@
-//! Salades: a vegetable garden (moestuin). Beds of lettuce, carrots,
-//! leeks, red cabbage and tomatoes run towards a greenhouse, a shed and a
-//! picket fence with sunflowers; a basket with the harvest stands in front.
+//! Salades: a vegetable garden (moestuin). Straight beds of leeks,
+//! carrots, lettuce, pumpkins, red cabbage, radishes and tomatoes run up to
+//! a greenhouse, a shed and a
+//! picket fence with sunflowers.
 
 use super::prelude::*;
 
@@ -9,14 +10,15 @@ enum Crop {
     Leek,
     Carrot,
     Lettuce,
+    Pumpkin,
     Cabbage,
+    Radish,
     Tomato,
 }
 
 pub(super) fn garden(pen: &mut Pen, tint: Rgb) {
     let mut rng = Random(19);
     const H: f64 = 166.0;
-    const V: Point = (105.0, H);
 
     for (at, width) in [((74.0, 138.0), 32.0), ((176.0, 144.0), 26.0)] {
         cloud(pen, &mut rng, at, width, (224, 234, 242));
@@ -46,37 +48,30 @@ pub(super) fn garden(pen: &mut Pen, tint: Rgb) {
     pen.fill_all((240, 236, 226), &pickets);
     pen.strokes((228, 222, 210), 0.8, &[((58.0, H - 1.5), (159.0, H - 1.5)), ((58.0, H - 4.5), (159.0, H - 4.5))]);
 
-    // Grass paths between beds of dark soil, all running to the fence.
+    // Straight beds of dark soil, all equally wide, with grass paths in
+    // between, from the front of the page up to the fence.
     pen.fill(mix((166, 200, 130), tint, 0.1), &below(|_| H + 0.5));
-    let beds = [(-430.0, -270.0, Crop::Leek), (-210.0, -40.0, Crop::Carrot), (30.0, 180.0, Crop::Lettuce), (250.0, 420.0, Crop::Cabbage), (490.0, 660.0, Crop::Tomato)];
-    let soil = (126, 94, 72);
-    for &(x0, x1, _) in &beds {
-        pen.fill(soil, &wedge(V, x0, x1));
-        for edge in [x0, x1] {
-            pen.line((182, 148, 108), 1.1, &[V, (edge, PAGE_HEIGHT)]);
-        }
+    let crops = [Crop::Leek, Crop::Carrot, Crop::Lettuce, Crop::Pumpkin, Crop::Cabbage, Crop::Radish, Crop::Tomato];
+    let (width, path) = (22.0, 6.0);
+    let start = (PAGE_WIDTH - (width * crops.len() as f64 + path * (crops.len() - 1) as f64)) / 2.0;
+    let lanes: Vec<(f64, Crop)> = crops.iter().enumerate().map(|(i, &c)| (start + i as f64 * (width + path), c)).collect();
+    for &(x0, _) in &lanes {
+        pen.fill((126, 94, 72), &[(x0, H + 1.5), (x0 + width, H + 1.5), (x0 + width, PAGE_HEIGHT), (x0, PAGE_HEIGHT)]);
+        pen.strokes((182, 148, 108), 0.9, &[((x0, H + 1.5), (x0, PAGE_HEIGHT)), ((x0 + width, H + 1.5), (x0 + width, PAGE_HEIGHT))]);
     }
-
-    // The crops, row by row from the back to the front.
-    let mut d = 0.05;
-    while d < 1.1 {
-        let y = H + d * (PAGE_HEIGHT - H);
-        for &(x0, x1, crop) in &beds {
-            let (left, right) = (V.0 + (x0 - V.0) * d, V.0 + (x1 - V.0) * d);
-            if right < -10.0 || left > PAGE_WIDTH + 10.0 {
-                continue;
-            }
-            for t in [0.14, 0.38, 0.62, 0.86] {
-                let x = left + (right - left) * t + rng.range(-0.03, 0.03) * (right - left);
-                plant(pen, &mut rng, crop, (x, y), 10.0 * d, tint);
+    // The crops, row by row from the back to the front, larger closer by.
+    let mut y = H + 3.0;
+    while y < PAGE_HEIGHT + 6.0 {
+        let d = (y - H) / (PAGE_HEIGHT - H);
+        let r = 2.0 + 4.6 * d;
+        for &(x0, crop) in &lanes {
+            for t in [0.27, 0.73] {
+                let x = x0 + width * t + rng.range(-0.4, 0.4);
+                plant(pen, &mut rng, crop, (x, y), r, tint);
             }
         }
-        d *= 1.2;
+        y += (r * 1.5).max(3.6);
     }
-
-    // A basket with the harvest and a watering can on the paths in front.
-    basket(pen, &mut rng, (194.0, 294.0), 26.0);
-    watering_can(pen, (16.0, 294.0), 28.0);
 }
 
 /// One plant of `crop`, standing on `(x, y)`, about `r` mm in radius.
@@ -118,6 +113,26 @@ fn plant(pen: &mut Pen, rng: &mut Random, crop: Crop, (x, y): Point, r: f64, tin
                 ((x, y - r * 0.6), (x + lean * r, y - r * 1.9))
             }).collect();
             pen.strokes((108, 150, 124), 0.2 * r, &blades);
+        }
+        Crop::Pumpkin => {
+            let leaves: Vec<_> = (0..5).map(|k| {
+                let a = PI + f64::from(k) * PI / 4.0;
+                ((x + r * 0.7 * a.cos(), y - r * 0.5 + r * 0.4 * a.sin()), r * 0.9, r * 0.7, a)
+            }).collect();
+            pen.stamps((96, 150, 80), Stamp::Leaf, &leaves);
+            let orange = (232, 128, 40);
+            pen.fill(orange, &ellipse((x, y - r * 0.38), r * 0.62, r * 0.42));
+            let ribs: Vec<(Point, Point)> = [-0.3, 0.0, 0.3].iter().map(|&dx| ((x + dx * r, y - r * 0.76), (x + dx * r * 1.2, y - r * 0.02))).collect();
+            pen.strokes(mix(orange, BLACK, 0.2), 0.06 * r, &ribs);
+            pen.line((110, 120, 60), 0.12 * r, &[(x, y - r * 0.78), (x + r * 0.1, y - r * 0.98)]);
+        }
+        Crop::Radish => {
+            let leaves: Vec<_> = (0..4).map(|k| {
+                let a = -PI / 2.0 + (f64::from(k) - 1.5) * 0.45;
+                ((x + r * 0.45 * a.cos(), y - r * 0.3 + r * 0.45 * a.sin()), r * 0.8, r * 0.4, a)
+            }).collect();
+            pen.stamps((104, 162, 82), Stamp::Leaf, &leaves);
+            pen.circles(mix(tint, (210, 40, 70), 0.6), &[((x, y - r * 0.12), r * 0.26)]);
         }
         Crop::Tomato => {
             pen.line((150, 116, 80), 0.1 * r, &[(x + r * 0.1, y), (x + r * 0.1, y - r * 2.6)]);
@@ -165,39 +180,4 @@ fn sunflower(pen: &mut Pen, (x, y): Point, height: f64) {
     }).collect();
     pen.stamps((246, 196, 40), Stamp::Leaf, &petals);
     pen.circles((120, 80, 44), &[(head, 1.7)]);
-}
-
-/// A wicker basket full of vegetables, `width` mm wide, standing on `base`.
-fn basket(pen: &mut Pen, rng: &mut Random, (x, y): Point, width: f64) {
-    let h = width * 0.42;
-    let wicker = (198, 152, 98);
-    let rim = y - h;
-    // The handle behind the contents.
-    pen.line(mix(wicker, BLACK, 0.15), 1.1, &arc((x, rim), width * 0.38, h * 0.9, PI, 2.0 * PI, 16));
-    // Vegetables sticking out of the top.
-    pen.circles((150, 200, 110), &[((x + width * 0.22, rim - 1.0), width * 0.16)]);
-    pen.circles((190, 226, 140), &[((x + width * 0.2, rim - 1.8), width * 0.07)]);
-    let carrots: Vec<_> = (0..3).map(|k| ((x - width * 0.18 + f64::from(k) * 2.4, rim - 2.0), width * 0.32, width * 0.08, -1.2 - 0.12 * f64::from(k))).collect();
-    pen.stamps((236, 132, 52), Stamp::Leaf, &carrots);
-    let tomatoes: Vec<(Point, f64)> = (0..4).map(|k| ((x - width * 0.05 + f64::from(k) * width * 0.07 + rng.range(-0.5, 0.5), rim - 0.8), width * 0.08)).collect();
-    pen.circles((222, 62, 50), &tomatoes);
-    pen.fill(wicker, &[(x - width / 2.0, rim), (x + width / 2.0, rim), (x + width * 0.4, y), (x - width * 0.4, y)]);
-    let weave: Vec<(Point, Point)> = (1..5).map(|k| {
-        let t = f64::from(k) / 5.0;
-        let half = width * (0.5 - 0.1 * t);
-        ((x - half, rim + h * t), (x + half, rim + h * t))
-    }).collect();
-    pen.strokes(mix(wicker, BLACK, 0.2), 0.35, &weave);
-    pen.line(mix(wicker, WHITE, 0.2), 1.0, &[(x - width / 2.0, rim), (x + width / 2.0, rim)]);
-}
-
-/// A green watering can (gieter), `width` mm wide, standing on `base`.
-fn watering_can(pen: &mut Pen, (x, y): Point, width: f64) {
-    let green = (96, 146, 118);
-    let body = (x - width * 0.35, x + width * 0.15, y - width * 0.5);
-    pen.line(mix(green, BLACK, 0.1), 1.2, &arc((f64::midpoint(body.0, body.1), body.2), width * 0.22, width * 0.2, PI, 2.0 * PI, 12));
-    pen.line(green, 1.3, &[(body.1 - 1.0, y - width * 0.18), (x + width * 0.5, y - width * 0.62)]);
-    pen.fill(mix(green, BLACK, 0.1), &ellipse((x + width * 0.52, y - width * 0.64), 1.4, 2.0));
-    pen.fill(green, &[(body.0, y), (body.0, body.2), (body.1, body.2), (body.1, y)]);
-    pen.line(mix(green, WHITE, 0.3), 0.8, &[(body.0 + 1.5, body.2 + 2.0), (body.0 + 1.5, y - 2.0)]);
 }

@@ -8,15 +8,20 @@ use super::prelude::*;
 pub(super) fn olives(pen: &mut Pen, tint: Rgb) {
     let mut rng = Random(43);
     const H: f64 = 158.0;
-    let sea = mix(tint, (52, 120, 186), 0.55);
+    let sea = mix(tint, (20, 104, 196), 0.7);
 
-    cloud(pen, &mut rng, (150.0, 138.0), 30.0, (228, 236, 244));
+    // A bright Mediterranean sky with the sun high up.
+    gradient(pen, TOP + 3.0, H, &[mix(tint, WHITE, 0.9), mix(tint, WHITE, 0.35)]);
+    let sun = (180.0, 141.0);
+    pen.circles(mix((255, 236, 150), WHITE, 0.4), &[(sun, 14.0)]);
+    pen.circles((255, 214, 90), &[(sun, 9.0)]);
+    cloud(pen, &mut rng, (120.0, 138.0), 28.0, WHITE);
     for (x, y, span) in [(118.0, 146.0, 3.2), (126.0, 142.0, 2.6), (60.0, 140.0, 2.8)] {
         bird(pen, (x, y), span, (120, 130, 140));
     }
 
     // The sea, lighter towards the horizon, with glints and a sailing boat.
-    gradient(pen, H, 200.0, &[mix(tint, WHITE, 0.25), tint, sea]);
+    gradient(pen, H, 200.0, &[mix(tint, (60, 150, 210), 0.4), sea, mix(sea, BLACK, 0.1)]);
     let glints: Vec<(Point, Point)> = (0..50)
         .map(|_| {
             let y = rng.range(H + 2.0, 196.0);
@@ -36,7 +41,7 @@ pub(super) fn olives(pen: &mut Pen, tint: Rgb) {
     // It slopes down into the sea until the terraces in front hide it.
     let mut headland: Vec<Point> = (0..=60).map(|i| f64::from(i) * 2.0).map(|x| (x, cape(x))).collect();
     headland.extend([(120.0, 200.0), (0.0, 200.0)]);
-    pen.fill((168, 176, 150), &headland);
+    pen.fill((150, 176, 112), &headland);
     for _ in 0..18 {
         let x = rng.range(4.0, 62.0);
         let (w, h) = (rng.range(2.2, 3.8), rng.range(1.8, 3.0));
@@ -51,7 +56,7 @@ pub(super) fn olives(pen: &mut Pen, tint: Rgb) {
 
     // Terraced hills with olive trees, the furthest first.
     let land = |x: f64| 182.0 + 0.07 * x + 3.0 * (x / 25.0).sin();
-    pen.fill((208, 196, 140), &below(land));
+    pen.fill((226, 198, 112), &below(land));
     let mut offset = 0.0;
     let mut step = 7.0;
     while offset < 80.0 {
@@ -114,9 +119,9 @@ fn olive_tree(pen: &mut Pen, rng: &mut Random, (x, y): Point, size: f64) {
     let shade = lobes(rng, n, (-0.05, 0.25), 0.34);
     let body = lobes(rng, n + 2, (-0.3, 0.1), 0.3);
     let light = lobes(rng, n - 1, (-0.35, -0.1), 0.16);
-    pen.circles((112, 128, 96), &shade);
-    pen.circles((150, 166, 124), &body);
-    pen.circles((196, 204, 168), &light);
+    pen.circles((96, 130, 70), &shade);
+    pen.circles((134, 168, 92), &body);
+    pen.circles((190, 210, 140), &light);
 }
 
 #[derive(Clone, Copy)]
@@ -129,7 +134,7 @@ enum Herb {
 /// A terracotta pot, `width` mm wide at the rim, standing on `base`, with
 /// a herb growing in it.
 fn pot(pen: &mut Pen, rng: &mut Random, (x, y): Point, width: f64, herb: Herb, tint: Rgb) {
-    let clay = (198, 108, 68);
+    let clay = (210, 100, 52);
     let h = width * 0.8;
     let rim = y - h;
     let top = rim - width * 0.12;

@@ -1,6 +1,6 @@
-//! Desserts: an orchard in blossom in spring. Rows of fruit trees in pink
-//! and white run towards the hills, sheep graze between them, and petals
-//! drift on the wind.
+//! Desserts: an orchard in autumn. Rows of apple trees in yellow, orange
+//! and red run towards the hills, sheep graze between them, and leaves
+//! drift on the wind and cover the ground.
 
 use super::prelude::*;
 
@@ -8,25 +8,18 @@ pub(super) fn orchard(pen: &mut Pen, tint: Rgb) {
     let mut rng = Random(31);
     const H: f64 = 166.0;
     const V: Point = (105.0, H);
-    let blossom: [Rgb; 4] = [(246, 202, 220), (252, 236, 242), (234, 180, 210), mix(tint, WHITE, 0.25)];
+    let blossom: [Rgb; 4] = [(222, 150, 62), (196, 104, 56), (230, 186, 76), (170, 158, 74)];
 
     for (at, width) in [((44.0, 140.0), 30.0), ((168.0, 134.0), 36.0)] {
         cloud(pen, &mut rng, at, width, mix(tint, WHITE, 0.6));
     }
 
-    // Hills in the distance, with blossoming trees along the top.
+    // Hills in the distance.
     let hill = |x: f64| H - 6.0 - 4.0 * (x / 27.0 + 1.0).sin() - 2.0 * (x / 11.0).sin();
     pen.fill((198, 222, 178), &below(hill));
-    let dots: Vec<(Point, f64)> = (0..70)
-        .map(|_| {
-            let x = rng.range(0.0, PAGE_WIDTH);
-            ((x, hill(x) + rng.range(0.0, 3.0)), rng.range(0.7, 1.4))
-        })
-        .collect();
-    pen.circles(mix(blossom[0], (198, 222, 178), 0.35), &dots);
 
     // The orchard floor, mown in stripes along the rows.
-    let grass = mix((172, 206, 136), tint, 0.1);
+    let grass = mix((182, 198, 124), tint, 0.08);
     pen.fill(grass, &below(|_| H));
     let mut bx = -1500.0;
     let mut light = true;
@@ -55,12 +48,15 @@ pub(super) fn orchard(pen: &mut Pen, tint: Rgb) {
         pen.fill(mix(grass, BLACK, 0.18), &ellipse((x, y + 0.2), r * 0.9, r * 0.14));
         let color = rng.pick(&blossom);
         fruit_tree(pen, &mut rng, (x, y), height, r, color, d > 0.2);
-        // Petals fallen in the grass.
-        if d > 0.25 {
-            for _ in 0..(4.0 + 10.0 * d) as usize {
-                let at = (x + rng.range(-1.2, 1.2) * r, y + rng.range(-0.1, 0.25) * r);
-                pen.stamps(blossom[0], Stamp::Leaf, &[(at, 0.6 + 1.2 * d, 0.4 + 0.8 * d, rng.range(0.0, PI))]);
+        // Leaves and a few apples fallen in the grass.
+        if d > 0.2 {
+            for _ in 0..(6.0 + 18.0 * d) as usize {
+                let at = (x + rng.range(-1.4, 1.4) * r, y + rng.range(-0.1, 0.3) * r);
+                let color = rng.pick(&blossom);
+                pen.stamps(color, Stamp::Leaf, &[(at, 0.8 + 1.6 * d, 0.5 + 0.9 * d, rng.range(0.0, PI))]);
             }
+            let apples: Vec<(Point, f64)> = (0..2).map(|_| ((x + rng.range(-0.9, 0.9) * r, y + rng.range(0.0, 0.2) * r), 0.3 + 0.6 * d)).collect();
+            pen.circles((200, 50, 40), &apples);
         }
     }
 
@@ -89,15 +85,15 @@ pub(super) fn orchard(pen: &mut Pen, tint: Rgb) {
         tuft(pen, &mut rng, at, 8.0, &[GRASS, GRASS_DARK, (140, 178, 100)]);
     }
 
-    // Petals drifting on the wind.
+    // Leaves drifting on the wind.
     for _ in 0..16 {
         let place = ((rng.range(30.0, 190.0), rng.range(TOP + 6.0, 205.0)), rng.range(1.6, 2.4), rng.range(1.0, 1.5), rng.range(0.0, PI));
-        pen.stamps(rng.pick(&blossom[..3]), Stamp::Leaf, &[place]);
+        pen.stamps(rng.pick(&blossom), Stamp::Leaf, &[place]);
     }
 }
 
-/// A fruit tree in blossom: a crooked trunk that forks into the crown,
-/// covered in flowers.
+/// An apple tree in autumn: a crooked trunk that forks into the crown,
+/// with apples between the leaves.
 fn fruit_tree(pen: &mut Pen, rng: &mut Random, (x, y): Point, height: f64, r: f64, color: Rgb, detail: bool) {
     let bark = (104, 82, 72);
     let width = 0.5 + r * 0.16;
@@ -111,14 +107,10 @@ fn fruit_tree(pen: &mut Pen, rng: &mut Random, (x, y): Point, height: f64, r: f6
     }
     crown(pen, rng, (fork.0, fork.1 - r * 0.45), r, color);
     if detail {
-        // Single flowers and a few young leaves on top.
-        let flowers: Vec<(Point, f64)> = (0..(r * 3.0) as usize)
+        // Apples between the leaves.
+        let flowers: Vec<(Point, f64)> = (0..(r * 0.9) as usize)
             .map(|_| ((fork.0 + rng.range(-0.95, 0.95) * r, fork.1 - r * 0.45 + rng.range(-0.95, 0.7) * r), r * rng.range(0.03, 0.06)))
             .collect();
-        pen.circles(mix(color, WHITE, 0.6), &flowers);
-        let leaves: Vec<(Point, f64)> = (0..(r * 0.8) as usize)
-            .map(|_| ((fork.0 + rng.range(-0.8, 0.8) * r, fork.1 - r * 0.45 + rng.range(-0.6, 0.6) * r), r * rng.range(0.04, 0.07)))
-            .collect();
-        pen.circles((150, 190, 120), &leaves);
+        pen.circles((204, 48, 40), &flowers);
     }
 }
