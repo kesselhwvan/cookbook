@@ -90,12 +90,15 @@ pub(super) fn forest(pen: &mut Pen, tint: Rgb) {
         trees.push((x, y, d, height));
     }
     trees.sort_by(|a, b| a.1.total_cmp(&b.1));
+    // Where each trunk stands: foot, width and top, to keep things clear of it.
+    let mut trunks: Vec<(f64, f64, f64, f64)> = Vec::new();
     for (x, y, d, height) in trees {
         let r = (height * 0.24).max(3.0);
         let centre = (y - height * 0.84).max(TOP + 1.2 * r);
         let fade = 0.5 * (1.0 - d).powi(2);
         let wood = mix(bark, haze, fade);
         let width = 0.6 + height * 0.06;
+        trunks.push((x, y, width, centre));
         trunk(pen, (x, y), y - centre, width, wood);
         pen.fill(mix(wood, BLACK, 0.2), &[(x + width * 0.1, y), (x + width * 0.05, centre), (x + width * 0.3, centre), (x + width * 0.5, y)]);
         // Two forks into the crown.
@@ -110,15 +113,49 @@ pub(super) fn forest(pen: &mut Pen, tint: Rgb) {
             crown(pen, &mut rng, at, r, mix((176, 112, 52), litter, 0.3));
         }
     }
-    squirrel(pen, (191.0, 238.0), 13.0);
-
-    // A fox on the path, and mushrooms all around.
-    fox(pen, (122.0, 262.0), 20.0, -1.0);
-    for (x, y, size) in [(40.0, 284.0, 15.0), (53.0, 290.0, 10.0), (30.0, 292.0, 7.0), (162.0, 236.0, 6.0), (60.0, 238.0, 6.0), (68.0, 242.0, 4.5)] {
-        toadstool(pen, &mut rng, (x, y), size);
+    // The squirrel climbs the nearest big tree on the right.
+    if let Some(&(tx, ty, width, top)) = trunks.iter().filter(|t| t.0 > 150.0 && t.0 < 205.0).max_by(|a, b| a.1.total_cmp(&b.1)) {
+        squirrel(pen, (tx - width * 0.5, ty - (ty - top) * 0.3), 13.0);
     }
-    for (x, y, size) in [(164.0, 290.0, 11.0), (176.0, 294.0, 8.0), (44.0, 252.0, 7.0), (186.0, 270.0, 8.0)] {
-        bolete(pen, (x, y), size);
+
+    // Something on the ground at `(x, y)`, `size` mm wide, moved sideways
+    // until no tree trunk closer by stands in front of it or behind it.
+    let clear = |x: f64, y: f64, size: f64| -> Option<f64> {
+        [0.0, 4.0, -4.0, 8.0, -8.0, 12.0, -12.0, 16.0, -16.0].iter().map(|dx| x + dx).find(|&x| {
+            trunks.iter().all(|&(tx, ty, width, top)| ty < y - size * 0.3 || y < top || (x - tx).abs() > width / 2.0 + size * 0.6)
+        })
+    };
+
+    // Rocks with twigs and fallen branches on the forest floor.
+    for (x, y, rx) in [(30.0, 266.0, 6.0), (176.0, 280.0, 7.0), (58.0, 226.0, 3.5), (150.0, 230.0, 3.0), (96.0, 288.0, 4.0)] {
+        if let Some(x) = clear(x, y, rx * 2.0) {
+            boulder(pen, &mut rng, (x, y - rx * 0.4), rx, rx * 0.6, (150, 140, 128), true);
+        }
+    }
+    for (x, y, length) in [(46.0, 274.0, 16.0), (166.0, 268.0, 14.0), (80.0, 246.0, 9.0), (186.0, 292.0, 18.0), (12.0, 288.0, 12.0)] {
+        if let Some(x) = clear(x, y, length) {
+            let angle = rng.range(-0.3, 0.3);
+            let end = (x + length * angle.cos(), y + length * angle.sin() * 0.3);
+            let twig = (112, 84, 62);
+            pen.line(twig, 0.5 + length * 0.03, &[(x, y), end]);
+            for k in 1..3 {
+                let at = (x + (end.0 - x) * f64::from(k) / 3.0, y + (end.1 - y) * f64::from(k) / 3.0);
+                pen.line(twig, 0.3 + length * 0.015, &[at, (at.0 + length * 0.18, at.1 - length * 0.12 * if k == 1 { 1.0 } else { -0.5 })]);
+            }
+        }
+    }
+
+    // A fox on the path, and mushrooms all around, never in front of a tree.
+    fox(pen, (122.0, 262.0), 20.0, -1.0);
+    for (x, y, size) in [(40.0, 284.0, 15.0), (53.0, 290.0, 10.0), (30.0, 292.0, 7.0), (162.0, 236.0, 6.0), (60.0, 238.0, 6.0), (68.0, 242.0, 4.5), (150.0, 250.0, 5.0)] {
+        if let Some(x) = clear(x, y, size) {
+            toadstool(pen, &mut rng, (x, y), size);
+        }
+    }
+    for (x, y, size) in [(164.0, 290.0, 11.0), (176.0, 294.0, 8.0), (44.0, 252.0, 7.0), (186.0, 270.0, 8.0), (88.0, 232.0, 5.0)] {
+        if let Some(x) = clear(x, y, size) {
+            bolete(pen, (x, y), size);
+        }
     }
     for (x, y) in [(24.0, 294.0), (70.0, 296.0), (150.0, 297.0), (196.0, 296.0), (36.0, 262.0), (178.0, 250.0)] {
         tuft(pen, &mut rng, (x, y), 9.0, &[(136, 132, 66), (156, 120, 60), GRASS_DARK]);
@@ -133,8 +170,8 @@ pub(super) fn forest(pen: &mut Pen, tint: Rgb) {
         })
         .collect();
     pen.strokes((170, 190, 214), 0.25, &rain);
-    for _ in 0..16 {
-        let place = ((rng.range(30.0, 180.0), rng.range(170.0, 240.0)), rng.range(2.6, 4.0), rng.range(1.2, 1.8), rng.range(0.0, PI));
+    for _ in 0..48 {
+        let place = ((rng.range(8.0, 202.0), rng.range(136.0, 250.0)), rng.range(2.4, 4.0), rng.range(1.1, 1.8), rng.range(0.0, PI));
         pen.stamps(rng.pick(&AUTUMN), Stamp::Leaf, &[place]);
     }
 }
@@ -165,8 +202,17 @@ fn fox(pen: &mut Pen, (x, y): Point, s: f64, facing: f64) {
 /// A red squirrel clinging to a tree trunk, `s` mm long, head up.
 fn squirrel(pen: &mut Pen, (x, y): Point, s: f64) {
     let fur = (214, 104, 44);
+    let dark = mix(fur, BLACK, 0.35);
     // The tail curls up behind the back.
     pen.stamps(fur, Stamp::Leaf, &[((x - 0.35 * s, y - 0.05 * s), 0.8 * s, 0.32 * s, -1.2)]);
+    // Legs gripping the bark: hind legs below, front legs reaching up.
+    pen.strokes(dark, 0.07 * s, &[
+        ((x - 0.06 * s, y + 0.18 * s), (x - 0.2 * s, y + 0.36 * s)),
+        ((x + 0.06 * s, y + 0.2 * s), (x + 0.22 * s, y + 0.38 * s)),
+        ((x - 0.06 * s, y - 0.16 * s), (x - 0.22 * s, y - 0.3 * s)),
+        ((x + 0.08 * s, y - 0.16 * s), (x + 0.26 * s, y - 0.3 * s)),
+    ]);
+    pen.circles(fur, &[((x - 0.08 * s, y + 0.16 * s), 0.1 * s), ((x + 0.08 * s, y + 0.18 * s), 0.1 * s)]);
     pen.fill(fur, &ellipse((x, y), 0.18 * s, 0.32 * s));
     pen.fill((236, 200, 160), &ellipse((x + 0.07 * s, y + 0.02 * s), 0.07 * s, 0.2 * s));
     pen.circles(fur, &[((x + 0.04 * s, y - 0.38 * s), 0.14 * s)]);
