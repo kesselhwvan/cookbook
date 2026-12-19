@@ -15,7 +15,7 @@ pub(super) fn forest(pen: &mut Pen, tint: Rgb) {
     // An autumn sky: the sun half hidden behind grey clouds.
     pen.circles(mix((250, 220, 130), WHITE, 0.45), &[((140.0, 139.0), 12.0)]);
     pen.circles((250, 208, 110), &[((140.0, 139.0), 8.0)]);
-    for (at, width, shade) in [((120.0, 141.0), 46.0, 0.0), ((160.0, 137.0), 38.0, 0.06), ((52.0, 139.0), 34.0, 0.03)] {
+    for (at, width, shade) in [((116.0, 138.5), 48.0, 0.0), ((168.0, 138.5), 44.0, 0.06), ((50.0, 138.5), 42.0, 0.03)] {
         cloud(pen, &mut rng, at, width, mix((206, 210, 218), BLACK, shade));
     }
 
@@ -24,7 +24,7 @@ pub(super) fn forest(pen: &mut Pen, tint: Rgb) {
     let mut x = -6.0;
     while x < PAGE_WIDTH + 6.0 {
         let r = rng.range(6.0, 10.0);
-        circles.push((x, H - rng.range(15.0, 21.0), r));
+        circles.push((x, H - rng.range(24.0, 28.0), r));
         x += rng.range(4.0, 7.0);
     }
     let far = mix(tint, (226, 196, 160), 0.5);

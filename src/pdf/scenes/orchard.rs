@@ -1,4 +1,4 @@
-//! Desserts: an orchard in autumn. Rows of apple trees in yellow, orange
+//! Basisrecepten: an orchard in autumn. Rows of apple trees in yellow, orange
 //! and red run towards the hills, sheep graze between them, and leaves
 //! drift on the wind and cover the ground.
 

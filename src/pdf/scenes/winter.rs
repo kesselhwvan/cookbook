@@ -1,4 +1,4 @@
-//! Basisrecepten: a Dutch winter. Skaters glide along a frozen canal that
+//! Desserts: a Dutch winter, cold and fresh. Skaters glide along a frozen canal that
 //! winds from the front past a village with a church, between bare pollard
 //! willows; children sledge, throw snowballs and build a snowman, smoke
 //! rises from a farmhouse and snow is falling.
