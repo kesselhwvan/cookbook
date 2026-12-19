@@ -13,8 +13,8 @@ pub(super) fn forest(pen: &mut Pen, tint: Rgb) {
     let bark = (104, 90, 80);
 
     // An autumn sky: the sun half hidden behind grey clouds.
-    pen.circles(mix((250, 220, 130), WHITE, 0.45), &[((140.0, 136.0), 13.0)]);
-    pen.circles((250, 208, 110), &[((140.0, 136.0), 8.5)]);
+    pen.circles(mix((250, 220, 130), WHITE, 0.45), &[((140.0, 139.0), 12.0)]);
+    pen.circles((250, 208, 110), &[((140.0, 139.0), 8.0)]);
     for (at, width, shade) in [((120.0, 141.0), 46.0, 0.0), ((160.0, 137.0), 38.0, 0.06), ((52.0, 139.0), 34.0, 0.03)] {
         cloud(pen, &mut rng, at, width, mix((206, 210, 218), BLACK, shade));
     }
