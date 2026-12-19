@@ -1,11 +1,11 @@
-//! Lunch: tulip fields in stripes up to the horizon, with a ditch and a farm.
+//! Lunch: tulip fields in bands of colour from left to right, up to a farm
+//! on the horizon.
 
 use super::prelude::*;
 
 pub(super) fn tulips(pen: &mut Pen, tint: Rgb) {
     let mut rng = Random(17);
     const H: f64 = 170.0;
-    const V: Point = (105.0, H);
     let leaves = mix(GRASS, tint, 0.25);
 
     // Clouds, then the land on the horizon: a farm and rows of trees.
@@ -23,83 +23,46 @@ pub(super) fn tulips(pen: &mut Pen, tint: Rgb) {
     }
     farm(pen, &mut rng);
 
-    // The fields: stripes that run from the front to the vanishing point.
+    // The fields: bands of colour running from left to right, every flower
+    // a real tulip, smaller towards the horizon. Five rows make a band;
+    // a strip of grass separates the bands.
     let colors: [Rgb; 6] = [(216, 50, 56), (246, 196, 42), (236, 112, 152), (242, 132, 40), (144, 84, 168), (248, 242, 232)];
-    let mut stripes: Vec<(f64, f64, Option<Rgb>)> = Vec::new(); // bottom x range, colour (None: ditch)
-    // Wide enough that the stripes reach the edges of the page at the horizon.
-    let mut bx = -1900.0;
-    let mut k = 0;
-    while bx < 2100.0 {
-        stripes.push((bx, bx + 46.0, Some(colors[k % colors.len()])));
-        bx += 46.0;
-        if k % 4 == 2 && (60.0..250.0).contains(&bx) {
-            stripes.push((bx + 5.0, bx + 21.0, None));
-            bx += 26.0;
-        } else {
-            bx += 12.0;
-        }
-        k += 1;
-    }
-    let wedge = |x0: f64, x1: f64| vec![V, (x1, PAGE_HEIGHT), (x0, PAGE_HEIGHT)];
-    let ditch = (138, 184, 212);
-    for &(x0, x1, color) in &stripes {
-        match color {
-            Some(c) => pen.fill(c, &wedge(x0, x1)),
-            None => {
-                pen.fill(ditch, &wedge(x0, x1));
-                let mid = (x0 + x1) / 2.0;
-                pen.fill(mix(ditch, WHITE, 0.45), &wedge(mid - 2.0, mid + 1.0));
-                pen.line(mix(leaves, BLACK, 0.2), 0.4, &[V, (x0, PAGE_HEIGHT)]);
-                pen.line(mix(leaves, BLACK, 0.2), 0.4, &[V, (x1, PAGE_HEIGHT)]);
-            }
-        }
-    }
-    // Flowers: small dabs far away, real tulips in the front rows.
-    let stripe_at = |x: f64, y: f64| {
-        let bottom = V.0 + (x - V.0) * (PAGE_HEIGHT - H) / (y - H);
-        stripes.iter().find(|s| (s.0..s.1).contains(&bottom)).map(|s| s.2)
-    };
-    let mut d = 0.035;
-    while d < 0.8 {
-        let y = H + d * (PAGE_HEIGHT - H);
-        let size = 0.5 + 6.0 * d;
-        let mut dabs: Vec<(Rgb, (Point, Point))> = Vec::new();
-        let mut x = rng.range(0.0, size);
-        while x < PAGE_WIDTH {
-            let jx = x + rng.range(-0.3, 0.3) * size;
-            match stripe_at(jx, y) {
-                Some(Some(c)) => {
-                    let shade = mix(c, if rng.chance(0.5) { WHITE } else { BLACK }, rng.range(0.0, 0.18));
-                    dabs.push((shade, ((jx, y), (jx, y - size * 0.5))));
-                }
-                Some(None) => {}
-                None if d > 0.25 => dabs.push((mix(leaves, BLACK, 0.15), ((jx, y), (jx + 0.3 * size, y - size * 0.6)))),
-                None => {}
-            }
-            x += size * 0.9;
-        }
-        // One stroke command per colour keeps the file small.
-        dabs.sort_by_key(|(c, _)| *c);
-        for group in dabs.chunk_by(|a, b| a.0 == b.0) {
-            let segments: Vec<(Point, Point)> = group.iter().map(|(_, s)| *s).collect();
-            pen.strokes(group[0].0, size * 0.55, &segments);
-        }
-        d *= 1.11;
-    }
-    // The front rows: tulips with stems and leaves.
-    let mut y = H + 0.8 * (PAGE_HEIGHT - H);
-    while y < PAGE_HEIGHT + 12.0 {
+    let foliage = mix(leaves, BLACK, 0.12);
+    let mut y = H + 1.2;
+    let mut row = 0;
+    while y < PAGE_HEIGHT + 14.0 {
         let d = (y - H) / (PAGE_HEIGHT - H);
-        let size = 10.5 * d;
-        let mut x = rng.range(-size, 0.0);
-        while x < PAGE_WIDTH + size {
-            if let Some(Some(c)) = stripe_at(x, y.min(PAGE_HEIGHT - 0.5)) {
-                let at = (x + rng.range(-0.2, 0.2) * size, y);
-                tulip(pen, &mut rng, at, size, c, leaves);
+        let size = 1.0 + 11.0 * d;
+        if row % 6 != 5 {
+            let color = colors[(row / 6) % colors.len()];
+            pen.line(foliage, size * 0.5, &[(0.0, y - size * 0.2), (PAGE_WIDTH, y - size * 0.2)]);
+            // Close together far away; in front, room to see each flower.
+            let step = if size < 6.0 { (size * 0.48).max(1.5) } else { size * 0.6 };
+            // Every other row shifted by half a step, so the flowers interlock.
+            let mut x = rng.range(-0.1, 0.1) * step - if row % 2 == 0 { 0.0 } else { step / 2.0 };
+            if size < 6.0 {
+                // Small tulips far away: stems and flowers, one command each.
+                let mut stems = Vec::new();
+                let mut heads = Vec::new();
+                while x < PAGE_WIDTH + step {
+                    let base = (x + rng.range(-0.15, 0.15) * step, y);
+                    let head = (base.0, y - size);
+                    stems.push((base, head));
+                    heads.push((head, 0.36 * size, 0.36 * size, 0.0));
+                    x += step;
+                }
+                pen.strokes(mix(leaves, BLACK, 0.05), 0.08 * size + 0.05, &stems);
+                pen.stamps(mix(color, BLACK, 0.05), Stamp::Cup, &heads);
+            } else {
+                while x < PAGE_WIDTH + step {
+                    let at = (x + rng.range(-0.15, 0.15) * step, y);
+                    tulip(pen, &mut rng, at, size, color, leaves);
+                    x += step;
+                }
             }
-            x += size * rng.range(0.55, 0.75);
         }
-        y += 3.2 + 3.0 * d;
+        y += (size * 0.34).max(1.1);
+        row += 1;
     }
 }
 

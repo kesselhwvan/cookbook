@@ -10,7 +10,15 @@ pub(super) fn wheat(pen: &mut Pen, tint: Rgb) {
     let gold = mix((236, 200, 108), tint, 0.15);
     let straw = (222, 184, 96);
 
-    for (at, width) in [((40.0, 142.0), 34.0), ((120.0, 134.0), 28.0), ((180.0, 146.0), 30.0)] {
+    // The sun, high in the sky.
+    let sun = (176.0, 140.0);
+    pen.circles((250, 214, 110), &[(sun, 9.0)]);
+    let rays: Vec<(Point, Point)> = (0..12).map(|k| {
+        let a = PI / 6.0 * f64::from(k);
+        ((sun.0 + 11.5 * a.cos(), sun.1 + 11.5 * a.sin()), (sun.0 + 14.5 * a.cos(), sun.1 + 14.5 * a.sin()))
+    }).collect();
+    pen.strokes((246, 196, 90), 0.8, &rays);
+    for (at, width) in [((40.0, 142.0), 34.0), ((120.0, 134.0), 28.0), ((112.0, 152.0), 22.0)] {
         cloud(pen, &mut rng, at, width, (226, 232, 240));
     }
     for (x, y, span) in [(92.0, 150.0, 3.0), (104.0, 144.0, 2.6), (150.0, 154.0, 2.4), (72.0, 156.0, 2.2)] {
@@ -49,6 +57,9 @@ pub(super) fn wheat(pen: &mut Pen, tint: Rgb) {
             sheaf(pen, &mut rng, at, s, straw);
         }
     }
+
+    // A tractor at work in the field, leaving a trail of dust.
+    tractor(pen, &mut rng, (92.0, 234.0), 26.0);
 
     // Tall wheat in front, with poppies and cornflowers.
     for (y, shade) in [(250.0, 0.02), (262.0, 0.04), (276.0, 0.06)] {
@@ -115,5 +126,29 @@ fn flower(pen: &mut Pen, rng: &mut Random, (x, y): Point, height: f64, cornflowe
         }).collect();
         pen.circles((222, 54, 44), &petals);
         pen.circles((60, 40, 40), &[(head, 0.6)]);
+    }
+}
+
+/// A red tractor driving to the left, `s` mm long, with dust behind it.
+fn tractor(pen: &mut Pen, rng: &mut Random, (x, y): Point, s: f64) {
+    let red = (196, 52, 44);
+    let dark = (52, 48, 46);
+    let dust: Vec<(Point, f64)> = (0..8).map(|k| {
+        let k = f64::from(k);
+        ((x + 0.55 * s + k * 0.12 * s, y - 0.12 * s - k * 0.02 * s + rng.range(-0.03, 0.03) * s), (0.07 + 0.03 * k) * s)
+    }).collect();
+    pen.circles((236, 220, 180), &dust);
+    pen.fill(mix((236, 200, 108), BLACK, 0.2), &ellipse((x, y), 0.55 * s, 0.05 * s));
+    // Body: the bonnet in front, the cab behind with a window.
+    pen.fill(red, &[(x - 0.5 * s, y - 0.2 * s), (x - 0.5 * s, y - 0.4 * s), (x + 0.05 * s, y - 0.44 * s), (x + 0.05 * s, y - 0.2 * s)]);
+    pen.fill(red, &[(x + 0.02 * s, y - 0.2 * s), (x + 0.02 * s, y - 0.8 * s), (x + 0.4 * s, y - 0.8 * s), (x + 0.42 * s, y - 0.2 * s)]);
+    pen.fill((210, 228, 236), &[(x + 0.08 * s, y - 0.48 * s), (x + 0.08 * s, y - 0.74 * s), (x + 0.34 * s, y - 0.74 * s), (x + 0.35 * s, y - 0.48 * s)]);
+    pen.fill(dark, &[(x - 0.02 * s, y - 0.84 * s), (x + 0.44 * s, y - 0.84 * s), (x + 0.44 * s, y - 0.8 * s), (x - 0.02 * s, y - 0.8 * s)]);
+    pen.line(dark, 0.04 * s, &[(x - 0.32 * s, y - 0.42 * s), (x - 0.32 * s, y - 0.62 * s)]);
+    pen.circles((230, 230, 226), &[((x - 0.3 * s, y - 0.68 * s), 0.04 * s), ((x - 0.26 * s, y - 0.75 * s), 0.05 * s)]);
+    // Wheels: a large one at the back, a small one in front.
+    for (wx, r) in [(x + 0.24 * s, 0.24 * s), (x - 0.36 * s, 0.13 * s)] {
+        pen.circles(dark, &[((wx, y - r), r)]);
+        pen.circles((214, 190, 70), &[((wx, y - r), r * 0.42)]);
     }
 }

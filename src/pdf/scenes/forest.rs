@@ -1,108 +1,177 @@
-//! Soepen: an autumn forest with a path, mushrooms and falling leaves.
+//! Soepen: an autumn forest on a rainy day, seen from low down, the sun
+//! half hidden behind large clouds. A path winds between tall trees all the
+//! way to the horizon; a fox stands on the path, a squirrel climbs a tree, and
+//! there are mushrooms everywhere.
 
 use super::prelude::*;
 
 const AUTUMN: [Rgb; 5] = [(232, 122, 42), (204, 74, 44), (236, 180, 52), (208, 142, 58), (176, 104, 50)];
 
+/// The highest point of this scene: its clouds rise higher than the other
+/// scenes, but stay well below the chapter title.
+const SKY: f64 = 106.0;
+
 pub(super) fn forest(pen: &mut Pen, tint: Rgb) {
     let mut rng = Random(41);
-    const H: f64 = 170.0;
+    // A low horizon: we look up at the trees from close to the ground.
+    const H: f64 = 205.0;
+    let litter = (196, 150, 96);
+    let bark = (104, 90, 80);
 
-    // Distant rows of trees, paler further away.
-    for (k, color) in [(0.0, mix(tint, WHITE, 0.25)), (1.0, mix(tint, (214, 160, 104), 0.6))] {
-        let base = H + 1.0;
-        let mut circles = Vec::new();
-        let mut x = -6.0;
-        while x < PAGE_WIDTH + 6.0 {
-            let r = rng.range(5.0, 9.0) - k;
-            circles.push((x, base - rng.range(9.0, 15.0) + 4.0 * k, r));
-            x += rng.range(4.5, 8.0);
-        }
-        // Thin trunks under the nearer row hint at a whole forest behind.
-        if k > 0.0 {
-            let trunks: Vec<(Point, Point)> = circles.iter().map(|&(x, y, _)| ((x, base + 1.0), (x, y))).collect();
-            pen.strokes(mix(color, BARK, 0.35), 0.7, &trunks);
-        }
-        pen.fill(color, &below_fine(scallop(&circles, base), 0.5));
+    // An autumn sky: large grey clouds with the sun half hidden behind them.
+    pen.circles(mix((250, 220, 130), WHITE, 0.45), &[((138.0, 122.0), 14.0)]);
+    pen.circles((250, 208, 110), &[((138.0, 122.0), 9.0)]);
+    for (at, width, shade) in [((112.0, 128.0_f64), 72.0, 0.0), ((176.0, 124.0), 56.0, 0.06), ((40.0, 126.0), 60.0, 0.03)] {
+        // Keep the top of each cloud below `SKY`.
+        let lowest = SKY + width * 0.16 * 1.15 * 1.4;
+        cloud(pen, &mut rng, (at.0, at.1.max(lowest)), width, mix((206, 210, 218), BLACK, shade));
     }
 
-    // The forest floor, darker towards the front.
-    pen.fill((214, 178, 126), &below(|x| H + 0.6 * (x / 13.0).sin()));
-    pen.fill((198, 152, 96), &below(|x| 206.0 + 2.5 * (x / 23.0).sin()));
-    pen.fill((182, 132, 80), &below(|x| 248.0 + 3.0 * (x / 29.0 + 1.0).sin()));
+    // Far away, the woods close in on the horizon.
+    let mut far = Vec::new();
+    let mut x = -6.0;
+    while x < PAGE_WIDTH + 6.0 {
+        far.push((x, H - rng.range(6.0, 12.0), rng.range(4.0, 7.0)));
+        x += rng.range(3.0, 6.0);
+    }
+    let haze = mix(tint, (224, 192, 156), 0.5);
+    pen.fill(haze, &below_fine(scallop(&far, H), 0.5));
 
-    // A path that winds from the front into the forest.
-    let centre = |y: f64| 106.0 + 20.0 * ((y - H) / 36.0).sin() * ((y - H) / 127.0);
-    let half = |y: f64| 1.2 + (y - H) * 0.3;
+    // The forest floor, covered in leaves, darker towards the front.
+    pen.fill(mix(litter, WHITE, 0.15), &below(|x| H + 0.4 * (x / 13.0).sin()));
+    pen.fill(litter, &below(|x| 232.0 + 2.0 * (x / 23.0).sin()));
+    pen.fill(mix(litter, BLACK, 0.08), &below(|x| 262.0 + 3.0 * (x / 29.0 + 1.0).sin()));
+
+    // A path from the front that swerves right, then winds back left and
+    // runs all the way to the horizon between the trees.
+    let along = |t: f64| {
+        // `t` is 0 at the horizon and 1 at the bottom of the page.
+        let u = 1.0 - t;
+        let x = u * u * u * 116.0 + 3.0 * u * u * t * 70.0 + 3.0 * u * t * t * 196.0 + t * t * t * 92.0;
+        (x, H + 0.5 + (PAGE_HEIGHT + 2.0 - H) * t * t)
+    };
+    let half = |t: f64| 0.4 + 32.0 * t.powf(1.8);
     let edge = |side: f64| -> Vec<Point> {
-        (0..=64).map(|i| H + 1.0 + (PAGE_HEIGHT - H) * f64::from(i) / 64.0).map(|y| (centre(y) + side * half(y), y)).collect()
+        (0..=90).map(|i| f64::from(i) / 90.0).map(|t| (along(t).0 + side * half(t), along(t).1)).collect()
     };
     let mut path = edge(-1.0);
     path.extend(edge(1.0).into_iter().rev());
-    pen.fill((236, 212, 166), &path);
+    pen.fill((232, 206, 160), &path);
+    let on_path = |x: f64, y: f64, margin: f64| {
+        (0..=90).map(|i| f64::from(i) / 90.0).any(|t| {
+            let p = along(t);
+            (p.1 - y).abs() < 1.5 + 4.0 * t && (x - p.0).abs() < half(t) + margin
+        })
+    };
 
-    // Fallen leaves on the ground, larger closer by.
-    for _ in 0..100 {
-        let y = rng.range(H + 4.0, PAGE_HEIGHT + 2.0);
+    // Leaves on the ground, larger closer by.
+    for _ in 0..140 {
+        let y = rng.range(H + 1.0, PAGE_HEIGHT + 2.0);
         let d = (y - H) / (PAGE_HEIGHT - H);
-        let color = mix(rng.pick(&AUTUMN), (198, 152, 96), 0.25 + 0.45 * (1.0 - d));
-        let place = ((rng.range(0.0, PAGE_WIDTH), y), 1.2 + 3.4 * d, 0.5 + 1.4 * d, rng.range(0.0, PI));
+        let color = mix(rng.pick(&AUTUMN), litter, 0.2 + 0.45 * (1.0 - d));
+        let place = ((rng.range(0.0, PAGE_WIDTH), y), 1.0 + 3.4 * d, 0.5 + 1.4 * d, rng.range(0.0, PI));
         pen.stamps(color, Stamp::Leaf, &[place]);
     }
 
-    // Trees in the middle distance, beside the path; the furthest first.
+    // The trees, the furthest first. Seen from low down they tower up: the
+    // closer a tree stands, the higher its crown reaches.
     let mut trees = Vec::new();
-    while trees.len() < 17 {
-        let y = rng.range(176.0, 222.0);
-        let x = rng.range(8.0, PAGE_WIDTH - 8.0);
-        if (x - centre(y)).abs() > half(y) + 7.0 {
-            trees.push((x, y));
+    let mut tries = 0;
+    while trees.len() < 96 && tries < 8000 {
+        tries += 1;
+        let d: f64 = rng.range(0.0, 1.0).powf(1.8) * 0.92 + 0.04;
+        let y = H + (PAGE_HEIGHT - H) * d;
+        let x = rng.range(-8.0, PAGE_WIDTH + 8.0);
+        let height = 170.0 * d + 14.0;
+        // Close trees stand to the sides, so the view along the path stays open.
+        if on_path(x, y, 3.0 + 6.0 * d) || (d > 0.45 && (25.0..185.0).contains(&x)) {
+            continue;
         }
+        trees.push((x, y, d, height));
     }
     trees.sort_by(|a, b| a.1.total_cmp(&b.1));
-    for (x, y) in trees {
-        let d = (y - H) / 52.0;
-        let r = 7.0 + 9.0 * d;
-        let height = (13.0 + 24.0 * d).min(y - TOP - 1.2 * r);
-        let haze = 0.4 * (1.0 - d);
-        trunk(pen, (x, y), height + r * 0.3, 1.4 + 2.2 * d, mix(BARK, (214, 178, 126), haze));
-        let color = mix(rng.pick(&AUTUMN), mix(tint, WHITE, 0.3), haze);
-        crown(pen, &mut rng, (x, y - height), r, color);
-    }
-
-    // Two large trees frame the view on the left and right.
-    for (x, top, r, width, color) in [(13.0, 158.0, 22.0, 12.0, AUTUMN[1]), (198.0, 160.0, 21.0, 10.0, AUTUMN[0])] {
-        trunk(pen, (x, PAGE_HEIGHT + 2.0), PAGE_HEIGHT + 2.0 - top, width, BARK);
-        // Bark: a few darker grooves.
-        for k in 0..4 {
-            let dx = (f64::from(k) - 1.5) * width * 0.18;
-            let groove: Vec<Point> = (0..=12)
-                .map(|i| {
-                    let y = top + 10.0 + (PAGE_HEIGHT - top - 10.0) * f64::from(i) / 12.0;
-                    (x + dx * (1.0 + (y - top) / 300.0) + 0.5 * (y / 7.0 + f64::from(k)).sin(), y)
-                })
-                .collect();
-            pen.line(mix(BARK, BLACK, 0.3), 0.5, &groove);
+    for (x, y, d, height) in trees {
+        let r = (height * 0.24).max(3.0);
+        let centre = (y - height * 0.84).max(TOP + 1.2 * r);
+        let fade = 0.5 * (1.0 - d).powi(2);
+        let wood = mix(bark, haze, fade);
+        let width = 0.6 + height * 0.06;
+        trunk(pen, (x, y), y - centre, width, wood);
+        pen.fill(mix(wood, BLACK, 0.2), &[(x + width * 0.1, y), (x + width * 0.05, centre), (x + width * 0.3, centre), (x + width * 0.5, y)]);
+        // Two forks into the crown.
+        for side in [-1.0, 1.0] {
+            pen.line(wood, width * 0.35, &[(x, centre + r * 0.6), (x + side * r * 0.45, centre - r * 0.1)]);
         }
-        crown(pen, &mut rng, (x, top), r, color);
+        let color = mix(rng.pick(&AUTUMN), haze, fade);
+        crown(pen, &mut rng, (x, centre), r, color);
+        if d > 0.2 && rng.chance(0.5) {
+            let r = 1.5 + 5.0 * d;
+            let at = (x + rng.range(-1.0, 1.0) * r * 1.5, y - r * 0.4);
+            crown(pen, &mut rng, at, r, mix((176, 112, 52), litter, 0.3));
+        }
     }
+    squirrel(pen, (191.0, 238.0), 13.0);
 
-    // Mushrooms by the path: fly agarics on the left, boletes on the right.
-    for (x, y, size) in [(48.0, 284.0, 15.0), (61.0, 290.0, 10.0), (38.0, 292.0, 7.0)] {
+    // A fox on the path, and mushrooms all around.
+    fox(pen, (122.0, 262.0), 20.0, -1.0);
+    for (x, y, size) in [(40.0, 284.0, 15.0), (53.0, 290.0, 10.0), (30.0, 292.0, 7.0), (162.0, 236.0, 6.0), (60.0, 238.0, 6.0), (68.0, 242.0, 4.5)] {
         toadstool(pen, &mut rng, (x, y), size);
     }
-    for (x, y, size) in [(166.0, 286.0, 11.0), (176.0, 291.0, 8.0)] {
+    for (x, y, size) in [(164.0, 290.0, 11.0), (176.0, 294.0, 8.0), (44.0, 252.0, 7.0), (186.0, 270.0, 8.0)] {
         bolete(pen, (x, y), size);
     }
-    for (x, y) in [(28.0, 293.0), (72.0, 296.0), (152.0, 295.0), (186.0, 296.0), (120.0, 297.0)] {
+    for (x, y) in [(24.0, 294.0), (70.0, 296.0), (150.0, 297.0), (196.0, 296.0), (36.0, 262.0), (178.0, 250.0)] {
         tuft(pen, &mut rng, (x, y), 9.0, &[(136, 132, 66), (156, 120, 60), GRASS_DARK]);
     }
 
-    // Leaves drifting down between the trees.
-    for _ in 0..18 {
-        let place = ((rng.range(36.0, 176.0), rng.range(TOP + 8.0, 215.0)), rng.range(2.6, 4.0), rng.range(1.2, 1.8), rng.range(0.0, PI));
+    // Rain falling from the clouds, and leaves drifting down.
+    let rain: Vec<(Point, Point)> = (0..150)
+        .map(|_| {
+            let (x, y) = (rng.range(10.0, 200.0), rng.range(136.0, 250.0));
+            let length = rng.range(3.0, 6.0);
+            ((x, y), (x - length * 0.3, y + length))
+        })
+        .collect();
+    pen.strokes((170, 190, 214), 0.25, &rain);
+    for _ in 0..16 {
+        let place = ((rng.range(30.0, 180.0), rng.range(170.0, 240.0)), rng.range(2.6, 4.0), rng.range(1.2, 1.8), rng.range(0.0, PI));
         pen.stamps(rng.pick(&AUTUMN), Stamp::Leaf, &[place]);
     }
+}
+
+/// A red fox standing, `s` mm long, facing right if `facing` is positive.
+fn fox(pen: &mut Pen, (x, y): Point, s: f64, facing: f64) {
+    let (fur, dark, white) = ((212, 104, 40), (62, 44, 36), (248, 240, 228));
+    let f = facing;
+    pen.fill(mix((196, 150, 96), BLACK, 0.2), &ellipse((x, y + 0.02 * s), 0.5 * s, 0.05 * s));
+    // The bushy tail, with a white tip.
+    pen.stamps(fur, Stamp::Leaf, &[((x - f * 0.55 * s, y - 0.3 * s), 0.6 * s, 0.22 * s, f * 0.35)]);
+    pen.stamps(white, Stamp::Leaf, &[((x - f * 0.8 * s, y - 0.21 * s), 0.16 * s, 0.1 * s, f * 0.35)]);
+    let legs: Vec<(Point, Point)> = [-0.25, -0.15, 0.17, 0.27].iter().map(|&dx| ((x + f * dx * s, y - 0.25 * s), (x + f * dx * s, y))).collect();
+    pen.strokes(dark, 0.06 * s, &legs);
+    pen.fill(fur, &ellipse((x, y - 0.33 * s), 0.34 * s, 0.13 * s));
+    pen.fill(white, &ellipse((x + f * 0.24 * s, y - 0.28 * s), 0.1 * s, 0.07 * s));
+    // Head with a pointed snout and ears.
+    let head = (x + f * 0.4 * s, y - 0.46 * s);
+    pen.fill(fur, &[(head.0 - f * 0.1 * s, head.1 - 0.08 * s), (head.0 + f * 0.24 * s, head.1 + 0.03 * s), (head.0 - f * 0.06 * s, head.1 + 0.1 * s)]);
+    pen.fill(white, &[(head.0 + f * 0.04 * s, head.1 + 0.04 * s), (head.0 + f * 0.24 * s, head.1 + 0.03 * s), (head.0 - f * 0.02 * s, head.1 + 0.1 * s)]);
+    pen.circles(dark, &[((head.0 + f * 0.24 * s, head.1 + 0.03 * s), 0.025 * s)]);
+    for dx in [-0.08, 0.02] {
+        pen.fill(fur, &[(head.0 + f * (dx - 0.04) * s, head.1 - 0.05 * s), (head.0 + f * dx * s, head.1 - 0.2 * s), (head.0 + f * (dx + 0.05) * s, head.1 - 0.05 * s)]);
+    }
+    pen.circles(dark, &[((head.0 + f * 0.06 * s, head.1 - 0.01 * s), 0.02 * s)]);
+}
+
+/// A red squirrel clinging to a tree trunk, `s` mm long, head up.
+fn squirrel(pen: &mut Pen, (x, y): Point, s: f64) {
+    let fur = (214, 104, 44);
+    // The tail curls up behind the back.
+    pen.stamps(fur, Stamp::Leaf, &[((x - 0.35 * s, y - 0.05 * s), 0.8 * s, 0.32 * s, -1.2)]);
+    pen.fill(fur, &ellipse((x, y), 0.18 * s, 0.32 * s));
+    pen.fill((236, 200, 160), &ellipse((x + 0.07 * s, y + 0.02 * s), 0.07 * s, 0.2 * s));
+    pen.circles(fur, &[((x + 0.04 * s, y - 0.38 * s), 0.14 * s)]);
+    pen.fill(fur, &[(x - 0.02 * s, y - 0.46 * s), (x + 0.02 * s, y - 0.62 * s), (x + 0.08 * s, y - 0.48 * s)]);
+    pen.circles((40, 30, 26), &[((x + 0.1 * s, y - 0.4 * s), 0.025 * s)]);
 }
 
 /// A fly agaric: red cap with white spots on a white stem.

@@ -54,13 +54,13 @@ pub(super) fn add(doc: &mut lopdf::Document, chapters: &[(usize, String, Rgb)]) 
             "ontbijt" => polder::polder(&mut pen, *tint),
             "lunch" => tulips::tulips(&mut pen, *tint),
             "diner" => lake::lake(&mut pen, *tint),
-            "desserts" => orchard::orchard(&mut pen, *tint),
+            "desserts" => winter::winter(&mut pen, *tint),
             "salades" => garden::garden(&mut pen, *tint),
             "soepen" => forest::forest(&mut pen, *tint),
             "dranken" => waterfall::waterfall(&mut pen, *tint),
             "bakken" => wheat::wheat(&mut pen, *tint),
             "sauzen-dressings-dips" => olives::olives(&mut pen, *tint),
-            "basisrecepten" => winter::winter(&mut pen, *tint),
+            "basisrecepten" => orchard::orchard(&mut pen, *tint),
             _ => hills::hills(&mut pen, *tint),
         }
         underlay(doc, *page as u32, pen.finish(), &[], &stamps)?;

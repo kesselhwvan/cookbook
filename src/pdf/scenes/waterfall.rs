@@ -15,16 +15,31 @@ pub(super) fn waterfall(pen: &mut Pen, tint: Rgb) {
     let fall = mix(tint, WHITE, 0.35);
     let foam = (250, 253, 253);
 
-    // Mountains in the distance, with snow on the highest peaks.
-    let peaks = [(-10.0, 152.0), (28.0, 138.0), (60.0, 150.0), (100.0, 131.0), (140.0, 149.0), (178.0, 136.0), (220.0, 152.0)];
+    // An evening sky with the moon rising, so the snow stands out.
+    gradient(pen, TOP + 3.0, H, &[mix(tint, WHITE, 0.92), (176, 198, 226), (150, 176, 214)]);
+    pen.circles((214, 226, 240), &[((150.0, 136.0), 8.5)]);
+    pen.circles((252, 248, 228), &[((150.0, 136.0), 6.0)]);
+
+    // High mountains in the distance, their tops covered in snow.
+    let peaks = [(-10.0, 150.0), (28.0, 132.0), (62.0, 150.0), (100.0, 127.0), (140.0, 148.0), (178.0, 130.0), (220.0, 150.0)];
     let mut ridge: Vec<Point> = peaks.to_vec();
     ridge.extend([(220.0, H), (-10.0, H)]);
-    pen.fill((190, 206, 218), &ridge);
-    for &(px, py) in &peaks[1..6] {
-        if py < 140.0 {
-            let snow = 5.0;
-            pen.fill(WHITE, &[(px, py), (px + snow * 1.1, py + snow), (px + 2.0, py + snow * 0.7), (px - 1.5, py + snow * 1.1), (px - snow, py + snow * 0.8)]);
+    pen.fill((132, 150, 176), &ridge);
+    for i in 1..peaks.len() - 1 {
+        let (p, l, r) = (peaks[i], peaks[i - 1], peaks[i + 1]);
+        if p.1 > 136.0 {
+            continue;
         }
+        // Snow down to 10 mm below the top, with a ragged lower edge.
+        let depth = 10.0;
+        let along = |q: Point| (p.0 + (q.0 - p.0) * depth / (q.1 - p.1), p.1 + depth);
+        let (a, b) = (along(l), along(r));
+        let mut cap = vec![a, p, b];
+        for k in 1..6 {
+            let t = f64::from(k) / 6.0;
+            cap.push((b.0 + (a.0 - b.0) * t, b.1 - if k % 2 == 0 { 0.5 } else { 3.0 }));
+        }
+        pen.fill(WHITE, &cap);
     }
     // Wooded hills in front of them.
     let hill = |x: f64| 157.0 + 4.0 * (x / 19.0).sin() + 2.5 * (x / 7.0).cos();
@@ -109,7 +124,7 @@ pub(super) fn waterfall(pen: &mut Pen, tint: Rgb) {
             crown(pen, &mut rng, (x, top(x) + r * 0.4), r, mix(GRASS, tint, 0.15));
         }
     }
-    for (x, height) in [(22.0, 20.0_f64), (31.0, 15.0), (172.0, 22.0), (184.0, 16.0), (64.0, 12.0)] {
+    for (x, height) in [(6.0, 14.0_f64), (14.0, 18.0), (22.0, 20.0), (31.0, 15.0), (42.0, 12.0), (52.0, 16.0), (64.0, 12.0), (74.0, 10.0), (140.0, 11.0), (150.0, 14.0), (162.0, 16.0), (172.0, 22.0), (184.0, 16.0), (194.0, 19.0), (204.0, 14.0)] {
         pine(pen, (x, top(x) + 2.0), height.min(top(x) + 2.0 - TOP), (64, 106, 82));
     }
 
@@ -175,4 +190,29 @@ pub(super) fn waterfall(pen: &mut Pen, tint: Rgb) {
     for (x, y, size) in [(8.0, 255.0, 9.0), (34.0, 256.0, 8.0), (60.0, 279.0, 7.0), (176.0, 250.0, 9.0), (203.0, 250.0, 8.0), (150.0, 283.0, 6.0)] {
         tuft(pen, &mut rng, (x, y), size, &[GRASS, GRASS_DARK, (138, 168, 96)]);
     }
+
+    // Fish leaping out of the pool.
+    for (x, y, size, angle) in [(68.0, 262.0, 14.0, -0.6), (140.0, 263.0, 12.0, 0.5), (106.0, 282.0, 16.0, -0.3)] {
+        fish(pen, (x, y), size, angle, tint);
+    }
+}
+
+/// A fish in mid-leap, `size` mm long, turned by `angle`, with a splash
+/// and drops of water below it.
+fn fish(pen: &mut Pen, (x, y): Point, size: f64, angle: f64, tint: Rgb) {
+    let foam = (250, 253, 253);
+    pen.line(foam, 0.35, &arc((x - size * 0.2, y + size * 0.9), size * 0.5, size * 0.12, 0.0, 2.0 * PI, 16));
+    let drops: Vec<(Point, f64)> = (0..4).map(|k| {
+        let t = f64::from(k);
+        ((x - size * (0.5 + 0.12 * t), y + size * (0.2 + 0.18 * t)), size * 0.05)
+    }).collect();
+    pen.circles(foam, &drops);
+    let body = (170, 186, 190);
+    let (c, s) = (angle.cos(), angle.sin());
+    let tail = (x - size * 0.5 * c, y - size * 0.5 * s);
+    let fin = |dx: f64, dy: f64| (tail.0 + dx * c - dy * s, tail.1 + dx * s + dy * c);
+    pen.fill(mix(body, tint, 0.3), &[tail, fin(-size * 0.22, -size * 0.16), fin(-size * 0.22, size * 0.16)]);
+    pen.stamps(body, Stamp::Leaf, &[((x, y), size, size * 0.34, angle)]);
+    pen.stamps(mix(body, WHITE, 0.45), Stamp::Leaf, &[((x + size * 0.05 * s, y - size * 0.05 * c), size * 0.6, size * 0.1, angle)]);
+    pen.circles((40, 40, 44), &[((x + size * 0.32 * c, y + size * 0.32 * s - size * 0.02), size * 0.035)]);
 }

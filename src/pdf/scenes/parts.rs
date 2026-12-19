@@ -267,11 +267,17 @@ pub(super) fn sheep(pen: &mut Pen, rng: &mut Random, (x, y): Point, s: f64, faci
     pen.fill(mix(GRASS, BLACK, 0.2), &ellipse((x, y + 0.02 * s), 0.45 * s, 0.05 * s));
     let legs: Vec<(Point, Point)> = [-0.24, -0.12, 0.12, 0.24].iter().map(|&dx| ((x + dx * s, y - 0.24 * s), (x + dx * s, y))).collect();
     pen.strokes(dark, 0.06 * s, &legs);
-    let head = (x + facing * 0.44 * s, y - 0.16 * s);
-    pen.stamps(dark, Stamp::Leaf, &[(head, 0.22 * s, 0.13 * s, facing * 1.0)]);
+    // The wool: two rows of puffs, the lower one resting on the legs.
     let wool: Vec<(Point, f64)> = (0..10)
-        .map(|_| ((x + rng.range(-0.28, 0.28) * s, y - 0.36 * s + rng.range(-0.08, 0.06) * s), rng.range(0.11, 0.15) * s))
+        .map(|i| {
+            let (row, k) = (i / 5, f64::from(i % 5));
+            let dx = (k - 2.0) * 0.12 + if row == 1 { 0.06 } else { 0.0 };
+            ((x + dx * s + rng.range(-0.02, 0.02) * s, y - (0.3 + 0.11 * f64::from(row)) * s), rng.range(0.12, 0.15) * s)
+        })
         .collect();
+    // The head against the front of the wool, bent to the grass.
+    let head = (x + facing * 0.36 * s, y - 0.28 * s);
+    pen.stamps(dark, Stamp::Leaf, &[(head, 0.24 * s, 0.14 * s, facing * 0.7)]);
     pen.circles((222, 218, 206), &wool);
     let light: Vec<(Point, f64)> = wool.iter().map(|&((cx, cy), r)| ((cx - 0.02 * s, cy - 0.03 * s), r * 0.8)).collect();
     pen.circles((248, 246, 238), &light);
