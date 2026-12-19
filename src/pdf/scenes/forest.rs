@@ -1,5 +1,5 @@
-//! Soepen: an autumn forest. A path swerves between tall trees under a
-//! closed canopy; a fox stands on the path, a squirrel climbs a tree, and
+//! Soepen: an autumn forest on a rainy day, the sun half hidden behind the
+//! clouds. A path swerves between tall trees under a closed canopy; a fox stands on the path, a squirrel climbs a tree, and
 //! there are mushrooms everywhere.
 
 use super::prelude::*;
@@ -12,12 +12,19 @@ pub(super) fn forest(pen: &mut Pen, tint: Rgb) {
     let litter = (196, 150, 96);
     let bark = (104, 90, 80);
 
+    // An autumn sky: the sun half hidden behind grey clouds.
+    pen.circles(mix((250, 220, 130), WHITE, 0.45), &[((140.0, 136.0), 13.0)]);
+    pen.circles((250, 208, 110), &[((140.0, 136.0), 8.5)]);
+    for (at, width, shade) in [((120.0, 141.0), 46.0, 0.0), ((160.0, 137.0), 38.0, 0.06), ((52.0, 139.0), 34.0, 0.03)] {
+        cloud(pen, &mut rng, at, width, mix((206, 210, 218), BLACK, shade));
+    }
+
     // The far forest: a pale mass of crowns with thin trunks below.
     let mut circles = Vec::new();
     let mut x = -6.0;
     while x < PAGE_WIDTH + 6.0 {
         let r = rng.range(6.0, 10.0);
-        circles.push((x, H - rng.range(22.0, 30.0), r));
+        circles.push((x, H - rng.range(15.0, 21.0), r));
         x += rng.range(4.0, 7.0);
     }
     let far = mix(tint, (226, 196, 160), 0.5);
@@ -75,7 +82,7 @@ pub(super) fn forest(pen: &mut Pen, tint: Rgb) {
     for (x, y) in trees {
         let d = (y - H) / 34.0;
         let r = 8.0 + 7.0 * d;
-        let top = rng.range(140.0, 154.0).max(TOP + 1.25 * r);
+        let top = rng.range(150.0, 162.0).max(TOP + 16.0 + 1.25 * r);
         let haze = 0.45 * (1.0 - d);
         let wood = mix(bark, far, haze);
         let width = 1.4 + 3.2 * d;
@@ -94,7 +101,7 @@ pub(super) fn forest(pen: &mut Pen, tint: Rgb) {
     crown(pen, &mut rng, (along(0.02).0 - 3.0, END - 1.0), 4.0, mix((168, 104, 50), far, 0.2));
 
     // Two large trees frame the view, with a squirrel on the left one.
-    for (x, top, r, width, color) in [(11.0, 151.0, 20.0, 14.0, AUTUMN[1]), (199.0, 153.0, 19.0, 12.0, AUTUMN[0])] {
+    for (x, top, r, width, color) in [(11.0, 160.0, 20.0, 14.0, AUTUMN[1]), (199.0, 162.0, 19.0, 12.0, AUTUMN[0])] {
         trunk(pen, (x, PAGE_HEIGHT + 2.0), PAGE_HEIGHT + 2.0 - top, width, bark);
         for k in 0..4 {
             let dx = (f64::from(k) - 1.5) * width * 0.18;
@@ -121,6 +128,16 @@ pub(super) fn forest(pen: &mut Pen, tint: Rgb) {
     for (x, y) in [(24.0, 294.0), (66.0, 296.0), (146.0, 296.0), (184.0, 296.0), (120.0, 297.0), (36.0, 250.0), (180.0, 240.0)] {
         tuft(pen, &mut rng, (x, y), 9.0, &[(136, 132, 66), (156, 120, 60), GRASS_DARK]);
     }
+
+    // Rain falling from the clouds, slanting in the wind.
+    let rain: Vec<(Point, Point)> = (0..120)
+        .map(|_| {
+            let (x, y) = (rng.range(80.0, 200.0), rng.range(144.0, 236.0));
+            let length = rng.range(3.0, 6.0);
+            ((x, y), (x - length * 0.3, y + length))
+        })
+        .collect();
+    pen.strokes((170, 190, 214), 0.25, &rain);
 
     // Leaves drifting down between the trees.
     for _ in 0..18 {

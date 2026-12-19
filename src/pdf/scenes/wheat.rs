@@ -59,7 +59,7 @@ pub(super) fn wheat(pen: &mut Pen, tint: Rgb) {
     }
 
     // A tractor at work in the field, leaving a trail of dust.
-    tractor(pen, &mut rng, (150.0, 226.0), 26.0);
+    tractor(pen, &mut rng, (92.0, 234.0), 26.0);
 
     // Tall wheat in front, with poppies and cornflowers.
     for (y, shade) in [(250.0, 0.02), (262.0, 0.04), (276.0, 0.06)] {
